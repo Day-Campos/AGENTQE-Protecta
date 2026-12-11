@@ -36,6 +36,16 @@ ENV=qa npm test                     # otro ambiente
 npm run test:reporte                # limpia, ejecuta y genera reporte Cucumber
 ```
 
+## Cotización SCTR (SCTR-1)
+Corre contra el ambiente de calidad y **crea cotizaciones reales** (quedan como data de prueba, Q44). Variables en `.env.qa`: `BASE_URL`, `SCTR_USER`, `SCTR_PASS` (opcional `SCTR_TIMEOUT_MS`, por defecto 60000). `DB_PATH` es opcional.
+```bash
+cd Automation
+ENV=qa npm run test:sctr                                          # casos activos de SCTR-1 (excluye @inactivo): solo chromium, 1 worker, 0 reintentos
+ENV=qa npx bddgen --tags "@TC-SCTR-1-014" && ENV=qa npx playwright test --project=chromium --workers=1   # un caso
+```
+- Cada escenario genera su Excel con la estructura de `docs/SCTR-General.xlsx` (hoja `Cotización`, encabezado en la fila 4) en `test-results/` y lo adjunta al reporte junto con el reporte de ejecución (JSON), las evidencias por hito y la captura del punto de fallo.
+- Los números creados se acumulan en `reports/sctr/cotizaciones-creadas.csv` (no se versiona).
+
 ## Modo mock (sin URL de la app)
 Lo usa `qa-automation` cuando aún no hay ambiente. El mock vive en `.mock/<ID>/` (no se versiona) y se borra cuando el QA confirma.
 Ejecútalo en la **terminal** (no en el chat), **siempre desde la carpeta `Automation`**:

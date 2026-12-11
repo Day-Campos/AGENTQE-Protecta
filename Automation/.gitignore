@@ -8,6 +8,8 @@ node_modules/
 /playwright/.auth/
 /reports/json/
 /reports/html-report/
+# Registro local de cotizaciones SCTR creadas en el ambiente
+/reports/sctr/
 
 # playwright-bdd generated specs
 /.features-gen/

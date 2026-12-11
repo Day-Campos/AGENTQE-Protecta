@@ -9,7 +9,8 @@ export class EvidenceRecorder {
         const titulo = `Evidencia ${numero} - ${nombrePaso}`;
 
         try {
-            const captura = await page.screenshot({ fullPage: true });
+            const captura = await page.screenshot({ fullPage: true, timeout: 15_000 })
+                .catch(() => page.screenshot({ timeout: 15_000 }));
             await testInfo.attach(titulo, {
                 body: captura,
                 contentType: 'image/png',

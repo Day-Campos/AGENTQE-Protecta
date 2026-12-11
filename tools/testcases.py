@@ -171,10 +171,15 @@ def cmd_render(a):
 def cmd_markdown(a):
     """Genera testcases/<ID>/cases.md (legible para humanos) desde cases.json. Sin red."""
     d = load_cases(a.id)
-    cases = d["cases"]
+    all_cases = d["cases"]
+    # Los casos con "active": false (Inactivo) no cuentan en resumen, trazabilidad ni detalle: van en su propia tabla.
+    cases = [c for c in all_cases if c.get("active") is not False]
+    inactive = [c for c in all_cases if c.get("active") is False]
     cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")
     L = [f"# Casos de prueba · {a.id}", "",
          "> Generado por `python3 tools/testcases.py markdown " + a.id + "` desde `cases.json`. No editar a mano.", ""]
+    if inactive:
+        L += [f"> **Activos:** {len(cases)} · **Inactivos:** {len(inactive)} (listados al final, en [Casos inactivos](#casos-inactivos)).", ""]
     by_tech, by_req = {}, {}
     for c in cases:
         by_tech[c["technique"]] = by_tech.get(c["technique"], 0) + 1
@@ -205,9 +210,12 @@ def cmd_markdown(a):
         if c.get("data"):
             L += ["| Dato | Valor |", "|---|---|"] + [f"| {k} | {cell(json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v)} |"
                                                     for k, v in c["data"].items()] + [""]
+    if inactive:
+        L += ["## Casos inactivos", "", "| ID | Título | Motivo |", "|---|---|---|"]
+        L += [f"| {c['id']} | {cell(c['title'])} | {cell(c.get('inactive_reason', ''))} |" for c in inactive] + [""]
     p = cdir(a.id) / "cases.md"
     p.write_text("\n".join(L), encoding="utf-8")
-    out({"id": a.id, "markdown": str(p.relative_to(ROOT)), "cases": len(cases)})
+    out({"id": a.id, "markdown": str(p.relative_to(ROOT)), "cases": len(cases), "inactive": len(inactive)})
 
 
 def xray_base(): return os.environ.get("XRAY_BASE_URL", "https://xray.cloud.getxray.app").rstrip("/")

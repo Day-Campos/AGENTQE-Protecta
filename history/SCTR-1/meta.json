@@ -1,0 +1,568 @@
+{
+  "id": "SCTR-1",
+  "versions": [
+    {
+      "n": 1,
+      "hash": "48d26741645acbf2",
+      "file": "history\\SCTR-1\\v001.hu.md",
+      "analysis": "history\\SCTR-1\\v001.analysis.md",
+      "verdict": "NEEDS_CLARIFICATION",
+      "saved_at": "2026-12-10T15:38:56"
+    },
+    {
+      "n": 2,
+      "hash": "c6580fc636842ee3",
+      "file": "history\\SCTR-1\\v002.hu.md",
+      "analysis": "history\\SCTR-1\\v002.analysis.md",
+      "verdict": "NEEDS_CLARIFICATION",
+      "saved_at": "2026-12-10T15:38:56"
+    },
+    {
+      "n": 3,
+      "hash": "cc4389c10aacd261",
+      "file": "history\\SCTR-1\\v003.hu.md",
+      "analysis": "history\\SCTR-1\\v003.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T15:42:57"
+    },
+    {
+      "n": 4,
+      "hash": "b78b6a1c988ab732",
+      "file": "history\\SCTR-1\\v004.hu.md",
+      "analysis": "history\\SCTR-1\\v004.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T16:26:56"
+    },
+    {
+      "n": 5,
+      "hash": "cc88e6e7369df572",
+      "file": "history\\SCTR-1\\v005.hu.md",
+      "analysis": "history\\SCTR-1\\v005.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T16:48:16"
+    },
+    {
+      "n": 6,
+      "hash": "3906d87561f6c515",
+      "file": "history\\SCTR-1\\v006.hu.md",
+      "analysis": "history\\SCTR-1\\v006.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T17:03:45"
+    },
+    {
+      "n": 7,
+      "hash": "95aafccfc4d9b0d5",
+      "file": "history\\SCTR-1\\v007.hu.md",
+      "analysis": "history\\SCTR-1\\v007.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T17:10:31"
+    },
+    {
+      "n": 8,
+      "hash": "e52ba6969879244d",
+      "file": "history\\SCTR-1\\v008.hu.md",
+      "analysis": "history\\SCTR-1\\v008.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T17:42:55"
+    },
+    {
+      "n": 9,
+      "hash": "9f9efa89dca4e405",
+      "file": "history\\SCTR-1\\v009.hu.md",
+      "analysis": "history\\SCTR-1\\v009.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T18:03:12"
+    },
+    {
+      "n": 10,
+      "hash": "c08afafd6a7d4e4e",
+      "file": "history\\SCTR-1\\v010.hu.md",
+      "analysis": "history\\SCTR-1\\v010.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T18:11:18"
+    },
+    {
+      "n": 11,
+      "hash": "a680487d49a9cb6f",
+      "file": "history\\SCTR-1\\v011.hu.md",
+      "analysis": "history\\SCTR-1\\v011.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T18:32:21"
+    },
+    {
+      "n": 12,
+      "hash": "3b3e194ab80dc205",
+      "file": "history\\SCTR-1\\v012.hu.md",
+      "analysis": "history\\SCTR-1\\v012.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T20:37:07"
+    },
+    {
+      "n": 13,
+      "hash": "8981cd6dffc25106",
+      "file": "history\\SCTR-1\\v013.hu.md",
+      "analysis": "history\\SCTR-1\\v013.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T21:28:15"
+    },
+    {
+      "n": 14,
+      "hash": "c096968855cac20f",
+      "file": "history\\SCTR-1\\v014.hu.md",
+      "analysis": "history\\SCTR-1\\v014.analysis.md",
+      "verdict": "READY",
+      "saved_at": "2026-12-10T23:59:53"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "¿Esta HU cubre la funcionalidad de cotizar en SCTR o la construcción de un script de automatización de esa funcionalidad? ¿Qué queda fuera (emisión, pago, edición)? Opciones: (a) solo automatización E2E; (b) funcionalidad + automatización; (c) separar en dos HU.",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Alcance: automatización data-driven de Cotización SCTR y Emisión SCTR (lectura de Excel, evidencias, reportes). Fuera: renovaciones, inclusiones, exclusiones, anulaciones, modificaciones posteriores a la emisión, validaciones funcionales no relacionadas con cotización/emisión.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:15"
+    },
+    {
+      "id": "Q2",
+      "text": "¿Cómo se entrega el Excel ('por consola a través de una url') y cuál es su estructura (hojas, columnas, tipos de dato, obligatoriedad, ejemplo)?",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Ruta o URL del Excel por consola. Un único Excel con hojas independientes para Cotización y Emisión. Estructura ya definida; su documentación se incorporará en el framework. Emisión puede consumir la referencia de cotización de la misma ejecución (Cotización -> Emisión).",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:15"
+    },
+    {
+      "id": "Q3",
+      "text": "¿Qué es 'la configuración definida para el negocio' y cómo indica el Excel el tipo de cotización (Salud, Pensión, Ambas)? ¿Un archivo puede mezclar tipos?",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Config de negocio = reglas parametrizadas en la app SCTR. El Excel indica producto con campo: Salud | Pensión | Ambos Productos. Un archivo puede mezclar configuraciones en distintas filas.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:15"
+    },
+    {
+      "id": "Q4",
+      "text": "¿Cuáles son los campos obligatorios del formulario y sus reglas (formato, longitud, valores válidos)?",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Obligatorios: Tipo Documento, Número Documento (contratante); Productos, Actividad a Realizar, Sub Actividades, Departamento, Provincia, Distrito, Tarifario Pensión, Tarifario Salud (cotización); Cantidad de trabajadores, Monto de planilla (cotizador). Validaciones según reglas vigentes del sistema por catálogo/campo.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:16"
+    },
+    {
+      "id": "Q5",
+      "text": "¿Cuáles son los valores esperados de Prima Salud y Prima Pensión (moneda, decimales, regla de cálculo) o solo se valida que se muestren? ¿Qué se espera ver en cotizaciones solo Salud o solo Pensión?",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Se valida visualización de Tasa Neta, Propuesta (%), Prima Mensual, Prima Neta, Prima Comercial, IGV, Prima Comercial Total. Salud: solo sección Salud; Pensión: solo sección Pensión; Ambos: ambas. Validación matemática sujeta a reglas de negocio (pendientes).",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:16"
+    },
+    {
+      "id": "Q6",
+      "text": "¿Qué formato tiene el número de cotización, cómo se verifica su unicidad y dónde se almacena (archivo, BD, variable, reporte) y quién lo usa después?",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Formato definido por la aplicación. La automatización captura y almacena el número para reutilizarlo en Emisión. La unicidad es responsabilidad del sistema, fuera de la automatización.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:16"
+    },
+    {
+      "id": "Q7",
+      "text": "¿Qué URL/ambiente de calidad se usa y de dónde salen las credenciales? ¿Qué debe ocurrir con credenciales inválidas, usuario bloqueado o sin rol de broker?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Ambiente de calidad asignado al proyecto; credenciales las entrega el equipo del ambiente. Credencial inválida: mensaje de error. Usuario bloqueado: impedir acceso. Sin permisos de broker: restringir acceso según reglas del sistema.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:16"
+    },
+    {
+      "id": "Q8",
+      "text": "¿Qué debe ocurrir ante errores (Excel inválido, fila rechazada, timeout, cotización sin número)? ¿Una fila fallida detiene el lote o continúa? ¿Hay reintentos?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Excel inválido: registrar error y finalizar. Fila inválida: registrar y continuar. Timeout: error técnico. Error funcional: caso fallido. Cotización/Emisión sin número: error funcional. Filas con error no detienen el lote. Sin reintentos automáticos en esta versión.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:17"
+    },
+    {
+      "id": "Q9",
+      "text": "¿Cuál es el máximo de filas/cotizaciones por archivo y el tiempo máximo de ejecución aceptable?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sin restricción funcional de filas ni tiempo máximo; los definirá negocio/equipo tras las pruebas.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:17"
+    },
+    {
+      "id": "Q10",
+      "text": "¿Cuál es el formato, ubicación y retención del reporte y las evidencias? ¿Cuáles son exactamente los 'hitos principales'?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Hitos Cotización: inicio de sesión, búsqueda contratante, datos broker, producto, actividad/subactividad, ubicación, tarifarios, trabajadores y planillas, cálculo primas, validación resultados, comentario, adjuntar archivo, generar cotización, obtener número. Hitos Emisión: leer referencia cotización, datos de emisión, generar emisión, obtener número de emisión. Formato/ubicación/retención del reporte se define en la implementación del framework.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:17"
+    },
+    {
+      "id": "Q11",
+      "text": "¿Los datos del Excel y las evidencias son reales o sintéticos? ¿Se requiere enmascarar datos personales y restringir el acceso al reporte?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Datos de prueba autorizados para ambientes no productivos; si hay información sensible, cumplir lineamientos de protección de datos de la organización.",
+      "asked_at": "2026-12-10T15:17:35",
+      "answered_at": "2026-12-10T15:38:17"
+    },
+    {
+      "id": "Q12",
+      "text": "N1: Actualizar la HU para incluir Emisión (título, descripción y CA: datos de emisión, resultado esperado, número de emisión) o separarla en otra HU. Los CA actuales no la mencionan.",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Alcance de esta HU: solo Cotización SCTR. La Emisión SCTR se tratará en una HU independiente (con sus CA, datos, validaciones y resultados). Reemplaza lo dicho en Q1/Q2 sobre incluir Emisión.",
+      "asked_at": "2026-12-10T15:38:41",
+      "answered_at": "2026-12-10T15:42:56"
+    },
+    {
+      "id": "Q13",
+      "text": "N2: Entregar la estructura del Excel (hojas, columnas, tipos, obligatoriedad, ejemplo) para definir datos de prueba.",
+      "blocking": true,
+      "status": "answered",
+      "answer": "Estructura del Excel ya definida; ruta/URL por consola. Contiene hojas, columnas y datos para Cotización. La documentación detallada (columnas, tipos, obligatoriedad, ejemplos) se entrega con el framework de automatización.",
+      "asked_at": "2026-12-10T15:38:41",
+      "answered_at": "2026-12-10T15:42:56"
+    },
+    {
+      "id": "Q14",
+      "text": "N3: ¿Qué reglas o valores esperados validan el cálculo de las primas? Si no existen, ¿se confirma que solo se valida la presencia de los 7 conceptos?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Se valida visualización de Tasa Neta, Propuesta (%), Prima Mensual, Prima Neta, Prima Comercial, IGV y Prima Comercial Total. Validación matemática solo si negocio entrega reglas/matrices; en su ausencia, solo generación y visualización.",
+      "asked_at": "2026-12-10T15:38:41",
+      "answered_at": "2026-12-10T15:42:56"
+    },
+    {
+      "id": "Q15",
+      "text": "N4: ¿Qué texto de comentario y archivo se adjuntan? ¿Qué hace inválida a una fila y dónde se registra?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Comentario y archivo adjunto vienen del Excel. Fila inválida = información insuficiente, inconsistente o no válida para completar la cotización según validaciones de la app. Se registra en el reporte con la causa, sin afectar las demás filas.",
+      "asked_at": "2026-12-10T15:38:41",
+      "answered_at": "2026-12-10T15:42:57"
+    },
+    {
+      "id": "Q16",
+      "text": "(P17) ¿De dónde salen Departamento, Provincia y Distrito? Ni el Excel ni su fila de ejemplo los traen.",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Departamento, Provincia y Distrito no se obtienen del Excel: los completa automáticamente la aplicación según la información seleccionada durante el flujo de cotización. Reemplaza lo dicho en Q4 (que los listaba como campos a completar).",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:18"
+    },
+    {
+      "id": "Q17",
+      "text": "(P18) ¿Cuáles son los límites de cantidad de trabajadores y monto de planilla?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Se usan los valores del Excel y se validan las restricciones implementadas por la aplicación. No hay límites funcionales adicionales en el alcance de esta HU.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:18"
+    },
+    {
+      "id": "Q18",
+      "text": "(P19) ¿Cuál es la longitud válida del documento? El ejemplo del Excel es un DNI de 11 dígitos.",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La longitud válida depende del tipo de documento y de las validaciones implementadas por SCTR; la automatización las respeta.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q19",
+      "text": "(P20) ¿Cuál es el resultado esperado si el Excel tiene 0 filas de datos?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Si el Excel no contiene filas de datos, la ejecución finaliza sin procesar registros y genera el reporte indicando que no se encontraron filas válidas para la ejecución.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q20",
+      "text": "(P21) ¿Cómo se leen los encabezados Administrativo, Obrero y Obrero Alto Riesgo del cotizador?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Administrativo, Obrero y Obrero Alto Riesgo representan la cantidad de trabajadores por categoría; los campos de planilla asociados representan el monto de planilla de cada categoría.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q21",
+      "text": "(P22) ¿Qué hacer con las columnas Tipo de Tasa, Prima MS y Prima MP, que están en el Excel pero no en la spec?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Tipo de Tasa, Prima MS y Prima MP forman parte de la estructura de datos de la cotización y se usan conforme a las reglas de la aplicación. Su detalle funcional se documentará con la estructura definitiva del Excel.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q22",
+      "text": "(P23) ¿Qué son los datos comerciales (Oficina más Propuestas del grupo Brokers del Excel)?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Datos comerciales = Oficina Comercial y valores de Propuesta Salud y Propuesta Pensión cuando correspondan.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q23",
+      "text": "(P24) ¿Cómo se manejan los espacios al inicio o al final de las celdas del Excel?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La automatización elimina los espacios al inicio y al final de los valores leídos del Excel antes de procesarlos.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:19"
+    },
+    {
+      "id": "Q24",
+      "text": "(P7) ¿De qué columnas del Excel salen el Comentario y el Archivo adjunto?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Comentario y Archivo adjunto quedan fuera del alcance de esta HU y no se automatizan en esta versión. Reemplaza lo dicho en Q10 (hitos) y Q15.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:20"
+    },
+    {
+      "id": "Q25",
+      "text": "(P4) ¿Cuáles son los nombres de las variables de entorno de las credenciales?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Los nombres de las variables de entorno se definen en la implementación del framework y se documentan en su configuración técnica.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:20"
+    },
+    {
+      "id": "Q26",
+      "text": "(P9) ¿Cuál es el orden de validación entre autenticación y lectura del Excel?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Orden del flujo: 1) autenticación, 2) lectura y validación del Excel, 3) procesamiento de la fila, 4) ingreso de datos, 5) cálculo de primas, 6) validación de resultados, 7) evidencias, 8) registro del resultado de la fila, 9) reporte final.",
+      "asked_at": "2026-12-10T17:42:09",
+      "answered_at": "2026-12-10T17:42:20"
+    },
+    {
+      "id": "Q27",
+      "text": "Con 0 filas de datos (Q19), ¿cuál es el resultado global: Éxito, Fallo o un estado propio (por ejemplo, 'Sin datos')? ¿El mismo mensaje 'no se encontraron filas válidas' aplica también cuando todas las filas son inválidas?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Excel sin filas para procesar: la ejecución finaliza con estado 'Sin datos' y el reporte indica que no se encontraron filas para procesar. Si hay filas pero todas resultan inválidas, el resultado global es Fallo, con el motivo registrado para cada fila.",
+      "asked_at": "2026-12-10T17:42:55",
+      "answered_at": "2026-12-10T18:03:03"
+    },
+    {
+      "id": "Q28",
+      "text": "Como la aplicación completa Departamento, Provincia y Distrito (Q16), ¿la automatización debe validar que queden completados (no vacíos)? Si la aplicación no los completa, ¿la fila es fallida?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sí: la automatización valida que la aplicación complete Departamento, Provincia y Distrito cuando corresponda. Si no completa alguno y eso impide continuar o completar la cotización, la fila se registra como Fallida.",
+      "asked_at": "2026-12-10T17:42:55",
+      "answered_at": "2026-12-10T18:03:03"
+    },
+    {
+      "id": "Q29",
+      "text": "Sobre Tipo de Tasa, Prima MS y Prima MP (Q21): ¿Tipo de Tasa es un dato de entrada que se selecciona en el formulario? ¿Prima MS y Prima MP son valores esperados para comparar con las primas calculadas, o datos de entrada?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Tipo de Tasa es un dato de entrada que se selecciona en el formulario según el Excel. Prima MS (Prima Mínima Salud Propuesta) y Prima MP (Prima Mínima Pensión Propuesta) son datos de entrada opcionales: si vienen informados, se marca la opción 'Prima Mínima Propuesta' correspondiente y se ingresa el valor; si están vacíos, no se marca ni se ingresa nada. No son valores esperados. La HU no contempla la validación matemática de las primas.",
+      "asked_at": "2026-12-10T17:42:55",
+      "answered_at": "2026-12-10T18:03:03"
+    },
+    {
+      "id": "Q30",
+      "text": "(P14) Una celda con solo espacios, ¿cuenta como vacía después del recorte?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sí: tras eliminar espacios al inicio y al final, si el valor queda vacío se considera celda vacía para validación y procesamiento.",
+      "asked_at": "2026-12-10T18:31:59",
+      "answered_at": "2026-12-10T18:32:11"
+    },
+    {
+      "id": "Q31",
+      "text": "(P25) Si la aplicación no completa la ubicación pero la cotización puede continuar, ¿la fila es Éxito o Fallo?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Si la aplicación no completa Departamento, Provincia o Distrito cuando corresponde, la fila se registra como Fallida, aunque la aplicación permita continuar con la cotización. Reemplaza el matiz de Q28 ('si eso impide continuar').",
+      "asked_at": "2026-12-10T18:31:59",
+      "answered_at": "2026-12-10T18:32:12"
+    },
+    {
+      "id": "Q32",
+      "text": "(P26) ¿'Cuando correspondan' para Propuesta Salud y Pensión depende del producto? Si viene una propuesta que no corresponde, ¿se ignora con nota?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sí: la aplicación determina según el producto cuándo corresponde Propuesta Salud o Propuesta Pensión. Si llega un valor para una propuesta que no aplica al producto, la automatización no lo ingresa, continúa con la fila y lo registra en el reporte de ejecución.",
+      "asked_at": "2026-12-10T18:31:59",
+      "answered_at": "2026-12-10T18:32:12"
+    },
+    {
+      "id": "Q33",
+      "text": "(B3) Si una categoría del cotizador trae la cantidad o la planilla vacía, ¿la fila es inválida o se deja que la aplicación lo valide?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La automatización no valida previamente cantidad de trabajadores ni monto de planilla: los envía a la aplicación y respeta sus validaciones. Si la aplicación rechaza la información y no permite completar la cotización, la fila se registra como Fallida.",
+      "asked_at": "2026-12-10T18:31:59",
+      "answered_at": "2026-12-10T18:32:12"
+    },
+    {
+      "id": "Q34",
+      "text": "(P27) ¿Qué significa que la aplicación complete la ubicación 'cuando corresponda'? ¿Cuándo la ubicación 'no corresponde'?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La automatización valida la presencia y disponibilidad de los campos de ubicación en el flujo. Si la aplicación no muestra o no habilita esos campos, es un escenario excepcional, cubierto con pruebas controladas o mocks; no forma parte de la validación estándar con datos del Excel.",
+      "asked_at": "2026-12-10T19:11:27",
+      "answered_at": "2026-12-10T19:11:27"
+    },
+    {
+      "id": "Q35",
+      "text": "(N2) Si la aplicación muestra una validación sobre una propuesta pero permite completar la cotización, ¿la fila es fallida?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Si la aplicación permite completar exitosamente la cotización, la fila no es Fallida aunque haya una situación con la propuesta (por ejemplo, una propuesta que no corresponde al producto); se registra como observación en el reporte sin afectar el resultado de la fila.",
+      "asked_at": "2026-12-10T19:11:27",
+      "answered_at": "2026-12-10T19:11:28"
+    },
+    {
+      "id": "Q36",
+      "text": "(N3) Tras un fallo de secciones (REQ-6), ¿la fila se corta o sigue?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Se incluye un caso exploratorio que observa si el procesamiento de la fila se interrumpe o continúa ante fallos en secciones del flujo; el resultado servirá para ajustar futuras reglas. No se define una regla nueva en esta HU.",
+      "asked_at": "2026-12-10T19:11:27",
+      "answered_at": "2026-12-10T19:11:28"
+    },
+    {
+      "id": "Q37",
+      "text": "(P28) Si la aplicación no muestra o no habilita los campos de ubicación (escenario excepcional, solo en mock según Q34), ¿la fila es Fallo o se registra como 'no aplica' y sigue? (afecta TC-143)",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Departamento, Provincia y Distrito forman parte del flujo esperado. Si en una ejecución normal la aplicación no muestra esos campos cuando deberían estar disponibles, la fila se registra como Fallida. Los escenarios donde los campos no existen o se ocultan intencionalmente (pruebas controladas / mock) quedan fuera del flujo estándar.",
+      "asked_at": "2026-12-10T19:20:24",
+      "answered_at": "2026-12-10T19:44:04"
+    },
+    {
+      "id": "Q38",
+      "text": "(P29) Un valor de producto no reconocido en el Excel (distinto de Salud, Pensión o Ambos Productos), ¿lo detecta el framework antes de usar la app (fila inválida, sin captura) o se envía a la aplicación (con captura según O-1)? (afecta TC-023)",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Un producto no reconocido es un problema de datos de entrada y lo detecta el framework al validar el Excel, antes de interactuar con la aplicación: la fila se registra como inválida, no se procesa la cotización en la aplicación, no se toma captura y el motivo queda en el reporte.",
+      "asked_at": "2026-12-10T19:20:24",
+      "answered_at": "2026-12-10T19:44:04"
+    },
+    {
+      "id": "Q39",
+      "text": "¿Qué tipo y número de documento del contratante se usa en las pruebas del ambiente de calidad?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La aplicación acepta solo RUC actualmente; el RUC tiene solo 11 dígitos. El contratante de prueba del ambiente de calidad es el RUC 20000000006.",
+      "asked_at": "2026-12-10T20:23:33",
+      "answered_at": "2026-12-10T20:23:36"
+    },
+    {
+      "id": "Q40",
+      "text": "¿Los campos Actividad a Realizar y Sub Actividades se ingresan desde el Excel o los completa la aplicación?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Actividad a Realizar y Sub Actividades los completa la aplicación automáticamente; no se ingresan desde el Excel.",
+      "asked_at": "2026-12-10T20:35:35",
+      "answered_at": "2026-12-10T20:35:35"
+    },
+    {
+      "id": "Q41",
+      "text": "¿Qué ocurre si en la fila se marca 'Trabajos en Mina' y qué resultado debe registrar la automatización?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Trabajos en Mina es una casilla del formulario que se marca según el Excel. Con ella marcada, la aplicación no muestra número de cotización: muestra un mensaje que indica que la cotización requiere aprobación por técnica. Para la automatización esa fila es Éxito con observación: basta con que aparezca el mensaje de aprobación técnica y que no se muestre número; se registra la observación en lugar del número.",
+      "asked_at": "2026-12-10T21:27:47",
+      "answered_at": "2026-12-10T21:27:48"
+    },
+    {
+      "id": "Q42",
+      "text": "¿Qué credencial inválida se usa en las pruebas de credencial inválida sin riesgo de bloquear al usuario autorizado?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Cualquier credencial inválida sirve; el usuario autorizado no se bloquea.",
+      "asked_at": "2026-12-10T21:27:47",
+      "answered_at": "2026-12-10T21:27:48"
+    },
+    {
+      "id": "Q43",
+      "text": "¿Tasa Flat o el segundo juego de tarifarios requieren campos adicionales en el formulario?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "No requieren nada adicional.",
+      "asked_at": "2026-12-10T21:27:47",
+      "answered_at": "2026-12-10T21:27:48"
+    },
+    {
+      "id": "Q44",
+      "text": "¿Las cotizaciones creadas por las pruebas se limpian después de cada ejecución?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "No se limpian: quedan como data de prueba en calidad.",
+      "asked_at": "2026-12-10T21:27:47",
+      "answered_at": "2026-12-10T21:27:48"
+    },
+    {
+      "id": "Q45",
+      "text": "¿Con qué valor viene marcada la columna Trabajos en Mina en el Excel?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "La columna Trabajos en Mina se escribe 'Si' cuando se marca; si está vacía, se considera que no se marca.",
+      "asked_at": "2026-12-10T21:32:37",
+      "answered_at": "2026-12-10T21:32:37"
+    },
+    {
+      "id": "Q46",
+      "text": "En una cotización con Trabajos en Mina = Si, ¿la aplicación muestra los resultados del cálculo?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sí: con Trabajos en Mina la aplicación muestra los resultados del cálculo; se capturan como en cualquier fila. La diferencia es solo que en lugar del número aparece el mensaje de aprobación por técnica.",
+      "asked_at": "2026-12-10T21:33:18",
+      "answered_at": "2026-12-10T21:33:18"
+    },
+    {
+      "id": "Q47",
+      "text": "Con Trabajos en Mina = Si la aplicación muestra número de cotización junto al mensaje de pendiente de aprobación por el área técnica. ¿Es correcto?",
+      "blocking": false,
+      "status": "answered",
+      "answer": "Sí, es correcto. Con Trabajos en Mina = Si la aplicación genera número de cotización y muestra que la transacción está pendiente de aprobación por el área técnica. La fila es Éxito con observación: se valida y se registra el número (no nulo ni vacío) junto con la observación de aprobación técnica. Reemplaza la parte de Q41 que decía que no se muestra número.",
+      "asked_at": "2026-12-10T23:59:33",
+      "answered_at": "2026-12-10T23:59:33"
+    }
+  ],
+  "approvals": {
+    "spec": {
+      "by": "DayhannaCampos",
+      "at": "2026-12-11T00:05:13",
+      "note": "",
+      "hu_hash": "c096968855cac20f",
+      "artifact_hash": "1f047ee02590ebfb",
+      "review": "APPROVED"
+    },
+    "qa-plan": {
+      "by": "DayhannaCampos",
+      "at": "2026-12-11T09:09:53",
+      "note": "",
+      "hu_hash": "c096968855cac20f",
+      "artifact_hash": "1c2c67c27504f871",
+      "review": "APPROVED"
+    },
+    "test-cases": {
+      "by": "DayhannaCampos",
+      "at": "2026-12-11T11:38:31",
+      "note": "",
+      "hu_hash": "c096968855cac20f",
+      "artifact_hash": "18ea9be21df72286",
+      "review": "APPROVED"
+    }
+  }
+}

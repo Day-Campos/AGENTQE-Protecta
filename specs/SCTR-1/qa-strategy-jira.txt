@@ -1,0 +1,62 @@
+h2. Estrategia de pruebas · SCTR-1
+*Historia:* SCTR-1 · Crear cotización en la plataforma SCTR en el ambiente de calidad
+*Estado:* plan aprobado por el QA (Dayhanna Campos) · casos aprobados (18 activos) · 2026-12-11
+El documento completo de la estrategia está adjunto en esta subtarea (qa-strategy.md).
+
+h3. 1. Objetivo
+Validar que la automatización crea cotizaciones SCTR con número de cotización en el ambiente de calidad, por cada fila del Excel, según el producto y los datos ingresados.
+
+h3. 2. Alcance
+||Dentro||Fuera||
+|Login exitoso y credencial inválida|Emisión SCTR (HU independiente)|
+|Creación de cotizaciones por producto: Salud, Pensión y Ambos Productos|Comentarios y adjuntos|
+|Tipo de Tasa: Tasa Categoria y Tasa Flat, con 2 juegos de tarifarios|Validación matemática de las primas|
+|Prima Mínima Propuesta (Prima MS / Prima MP)|Renovaciones, inclusiones, exclusiones y anulaciones|
+|Trabajos en Mina: número de cotización + mensaje de aprobación técnica|Reporte, timeout, secciones y ubicación (riesgo aceptado por el QA)|
+|Negativos: Excel inválido, celda obligatoria vacía, RUC inexistente, tarifario inexistente y DNI| |
+
+h3. 3. Enfoque
+* Pruebas E2E automatizadas con Playwright + BDD (Page Object Model), carpeta {{Automation/}}, flujo {{cotizacion-sctr}}.
+* Cada escenario genera su propio Excel con la estructura de la plantilla {{SCTR-General.xlsx}} (hoja "Cotización").
+* Actividad a Realizar y Sub Actividades las completa la aplicación; no se toman del Excel.
+* Negativos de fila en lotes de 2 filas: la fila 1 trae el error y debe fallar; la fila 2 es válida y debe generar su número.
+* Ejecución en serie, sin reintentos ({{retries: 0}}): cada corrida crea cotizaciones reales.
+* Técnicas: partición de equivalencia, pairwise (producto × tipo de tasa × tarifarios) y tablas de decisión (primas, Trabajos en Mina).
+
+h3. 4. Casos activos (18)
+||Grupo||Casos||Qué validan||
+|Login (2)|001, 002|Ingreso exitoso y credencial inválida|
+|Creación por producto y tasa (6)|014, 020, 021, 032, 034, 036|Las 6 combinaciones de producto × tipo de tasa, con los 2 juegos de tarifarios|
+|Lote mixto (1)|026|Salud, Pensión y Ambos en un mismo Excel, cada fila con su número|
+|Prima mínima (3)|131, 134, 137|Se marca y se guarda la prima en Salud, Pensión y Ambos|
+|Trabajos en Mina (1)|156|Número de cotización + mensaje de aprobación técnica (Éxito con observación)|
+|Negativos (5)|010, 024, 037, 048, 155|Excel inválido, producto vacío, RUC inexistente, tarifario inexistente y DNI|
+Los demás casos diseñados (129) quedan como subtareas *Inactivo*, con su motivo: repetidos, inciertos o fuera del alcance de "solo crear cotizaciones".
+
+h3. 5. Ambiente y datos
+||Elemento||Valor||
+|Ambiente|Calidad (QA)|
+|Usuario|Comercial autorizado; credenciales solo en variables de entorno|
+|Contratante|RUC 20000000006 (único tipo de documento aceptado: RUC)|
+|Oficina Comercial|Lima|
+|Tarifarios juego 1|TARIFARIO PENSIÓN SCTR 2026 V1 / TARIFARIO DE SALUD CANALES V1|
+|Tarifarios juego 2|TARIFARIO PENSIÓN SCTR 2026 V1 (V3 está fallando, según el PO) / TARIFARIO SALUD CANALES V2|
+|Datos de prueba|Las cotizaciones creadas quedan como data de prueba (sin limpieza)|
+
+h3. 6. Criterios de entrada y salida
+* *Entrada:* spec y plan aprobados; ambiente de calidad disponible; usuario autorizado; variables de entorno configuradas.
+* *Salida:* los 18 casos activos ejecutados; cada positivo con número de cotización no nulo ni vacío; cada negativo con el fallo esperado; evidencias y reporte generados.
+
+h3. 7. Resultado de la ejecución (2026-12-11)
+||Ejecutados||Exitosos||Fallidos||
+|18|18|0|
+* El detalle por caso (número de cotización y nota) está en la sección "Resultado de la ejecución" de cada subtarea.
+* Ejecución: {{cd Automation; $env:ENV="qa"; npm run test:sctr}}
+
+h3. 8. Riesgos y pendientes
+||Tema||Situación||
+|Tarifario Pensión V3|Falla en calidad (Propuesta Pensión deshabilitada); los casos usan V1 por indicación del PO|
+|Ambiente inestable|En algunas corridas la app rechazó la credencial válida (reCAPTCHA/ambiente); se re-ejecutó una vez|
+|P30|Pendiente con el PO: si la Oficina Comercial viene del Excel o la asigna la app|
+|P-4|Pendiente: valores de Trabajos en Mina distintos de "Si" o vacío|
+|P-1|Pendiente: si se valida la actividad que completa la app|

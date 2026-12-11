@@ -1,0 +1,447 @@
+{
+  "plan": "SCTR-5",
+  "estrategia": "SCTR-6",
+  "cases": {
+    "TC-SCTR-1-001": {
+      "key": "SCTR-7"
+    },
+    "TC-SCTR-1-002": {
+      "key": "SCTR-8"
+    },
+    "TC-SCTR-1-003": {
+      "key": "SCTR-9"
+    },
+    "TC-SCTR-1-004": {
+      "key": "SCTR-10"
+    },
+    "TC-SCTR-1-005": {
+      "key": "SCTR-11"
+    },
+    "TC-SCTR-1-006": {
+      "key": "SCTR-12"
+    },
+    "TC-SCTR-1-007": {
+      "key": "SCTR-13"
+    },
+    "TC-SCTR-1-008": {
+      "key": "SCTR-14"
+    },
+    "TC-SCTR-1-009": {
+      "key": "SCTR-15"
+    },
+    "TC-SCTR-1-010": {
+      "key": "SCTR-16"
+    },
+    "TC-SCTR-1-011": {
+      "key": "SCTR-17"
+    },
+    "TC-SCTR-1-012": {
+      "key": "SCTR-18"
+    },
+    "TC-SCTR-1-013": {
+      "key": "SCTR-19"
+    },
+    "TC-SCTR-1-014": {
+      "key": "SCTR-20"
+    },
+    "TC-SCTR-1-015": {
+      "key": "SCTR-21"
+    },
+    "TC-SCTR-1-016": {
+      "key": "SCTR-22"
+    },
+    "TC-SCTR-1-017": {
+      "key": "SCTR-23"
+    },
+    "TC-SCTR-1-018": {
+      "key": "SCTR-24"
+    },
+    "TC-SCTR-1-019": {
+      "key": "SCTR-25"
+    },
+    "TC-SCTR-1-020": {
+      "key": "SCTR-26"
+    },
+    "TC-SCTR-1-021": {
+      "key": "SCTR-27"
+    },
+    "TC-SCTR-1-022": {
+      "key": "SCTR-28"
+    },
+    "TC-SCTR-1-023": {
+      "key": "SCTR-29"
+    },
+    "TC-SCTR-1-024": {
+      "key": "SCTR-30"
+    },
+    "TC-SCTR-1-025": {
+      "key": "SCTR-31"
+    },
+    "TC-SCTR-1-026": {
+      "key": "SCTR-32"
+    },
+    "TC-SCTR-1-027": {
+      "key": "SCTR-33"
+    },
+    "TC-SCTR-1-028": {
+      "key": "SCTR-34"
+    },
+    "TC-SCTR-1-029": {
+      "key": "SCTR-35"
+    },
+    "TC-SCTR-1-030": {
+      "key": "SCTR-36"
+    },
+    "TC-SCTR-1-031": {
+      "key": "SCTR-37"
+    },
+    "TC-SCTR-1-032": {
+      "key": "SCTR-38"
+    },
+    "TC-SCTR-1-033": {
+      "key": "SCTR-39"
+    },
+    "TC-SCTR-1-034": {
+      "key": "SCTR-40"
+    },
+    "TC-SCTR-1-035": {
+      "key": "SCTR-41"
+    },
+    "TC-SCTR-1-036": {
+      "key": "SCTR-42"
+    },
+    "TC-SCTR-1-037": {
+      "key": "SCTR-43"
+    },
+    "TC-SCTR-1-038": {
+      "key": "SCTR-44"
+    },
+    "TC-SCTR-1-039": {
+      "key": "SCTR-45"
+    },
+    "TC-SCTR-1-040": {
+      "key": "SCTR-46"
+    },
+    "TC-SCTR-1-041": {
+      "key": "SCTR-47"
+    },
+    "TC-SCTR-1-042": {
+      "key": "SCTR-48"
+    },
+    "TC-SCTR-1-043": {
+      "key": "SCTR-49"
+    },
+    "TC-SCTR-1-044": {
+      "key": "SCTR-50"
+    },
+    "TC-SCTR-1-045": {
+      "key": "SCTR-51"
+    },
+    "TC-SCTR-1-046": {
+      "key": "SCTR-52"
+    },
+    "TC-SCTR-1-047": {
+      "key": "SCTR-53"
+    },
+    "TC-SCTR-1-048": {
+      "key": "SCTR-54"
+    },
+    "TC-SCTR-1-051": {
+      "key": "SCTR-55"
+    },
+    "TC-SCTR-1-052": {
+      "key": "SCTR-56"
+    },
+    "TC-SCTR-1-053": {
+      "key": "SCTR-57"
+    },
+    "TC-SCTR-1-054": {
+      "key": "SCTR-58"
+    },
+    "TC-SCTR-1-055": {
+      "key": "SCTR-59"
+    },
+    "TC-SCTR-1-056": {
+      "key": "SCTR-60"
+    },
+    "TC-SCTR-1-057": {
+      "key": "SCTR-61"
+    },
+    "TC-SCTR-1-058": {
+      "key": "SCTR-62"
+    },
+    "TC-SCTR-1-059": {
+      "key": "SCTR-63"
+    },
+    "TC-SCTR-1-061": {
+      "key": "SCTR-64"
+    },
+    "TC-SCTR-1-062": {
+      "key": "SCTR-65"
+    },
+    "TC-SCTR-1-063": {
+      "key": "SCTR-66"
+    },
+    "TC-SCTR-1-064": {
+      "key": "SCTR-67"
+    },
+    "TC-SCTR-1-065": {
+      "key": "SCTR-68"
+    },
+    "TC-SCTR-1-068": {
+      "key": "SCTR-69"
+    },
+    "TC-SCTR-1-069": {
+      "key": "SCTR-70"
+    },
+    "TC-SCTR-1-070": {
+      "key": "SCTR-71"
+    },
+    "TC-SCTR-1-071": {
+      "key": "SCTR-72"
+    },
+    "TC-SCTR-1-072": {
+      "key": "SCTR-73"
+    },
+    "TC-SCTR-1-074": {
+      "key": "SCTR-74"
+    },
+    "TC-SCTR-1-075": {
+      "key": "SCTR-75"
+    },
+    "TC-SCTR-1-076": {
+      "key": "SCTR-76"
+    },
+    "TC-SCTR-1-077": {
+      "key": "SCTR-77"
+    },
+    "TC-SCTR-1-078": {
+      "key": "SCTR-78"
+    },
+    "TC-SCTR-1-079": {
+      "key": "SCTR-79"
+    },
+    "TC-SCTR-1-080": {
+      "key": "SCTR-80"
+    },
+    "TC-SCTR-1-081": {
+      "key": "SCTR-81"
+    },
+    "TC-SCTR-1-082": {
+      "key": "SCTR-82"
+    },
+    "TC-SCTR-1-083": {
+      "key": "SCTR-83"
+    },
+    "TC-SCTR-1-084": {
+      "key": "SCTR-84"
+    },
+    "TC-SCTR-1-085": {
+      "key": "SCTR-85"
+    },
+    "TC-SCTR-1-086": {
+      "key": "SCTR-86"
+    },
+    "TC-SCTR-1-087": {
+      "key": "SCTR-87"
+    },
+    "TC-SCTR-1-088": {
+      "key": "SCTR-88"
+    },
+    "TC-SCTR-1-089": {
+      "key": "SCTR-89"
+    },
+    "TC-SCTR-1-090": {
+      "key": "SCTR-90"
+    },
+    "TC-SCTR-1-091": {
+      "key": "SCTR-91"
+    },
+    "TC-SCTR-1-092": {
+      "key": "SCTR-92"
+    },
+    "TC-SCTR-1-093": {
+      "key": "SCTR-93"
+    },
+    "TC-SCTR-1-094": {
+      "key": "SCTR-94"
+    },
+    "TC-SCTR-1-095": {
+      "key": "SCTR-95"
+    },
+    "TC-SCTR-1-096": {
+      "key": "SCTR-96"
+    },
+    "TC-SCTR-1-097": {
+      "key": "SCTR-97"
+    },
+    "TC-SCTR-1-098": {
+      "key": "SCTR-98"
+    },
+    "TC-SCTR-1-099": {
+      "key": "SCTR-99"
+    },
+    "TC-SCTR-1-101": {
+      "key": "SCTR-100"
+    },
+    "TC-SCTR-1-102": {
+      "key": "SCTR-101"
+    },
+    "TC-SCTR-1-103": {
+      "key": "SCTR-102"
+    },
+    "TC-SCTR-1-104": {
+      "key": "SCTR-103"
+    },
+    "TC-SCTR-1-105": {
+      "key": "SCTR-104"
+    },
+    "TC-SCTR-1-106": {
+      "key": "SCTR-105"
+    },
+    "TC-SCTR-1-107": {
+      "key": "SCTR-106"
+    },
+    "TC-SCTR-1-108": {
+      "key": "SCTR-107"
+    },
+    "TC-SCTR-1-109": {
+      "key": "SCTR-108"
+    },
+    "TC-SCTR-1-110": {
+      "key": "SCTR-109"
+    },
+    "TC-SCTR-1-111": {
+      "key": "SCTR-110"
+    },
+    "TC-SCTR-1-112": {
+      "key": "SCTR-111"
+    },
+    "TC-SCTR-1-114": {
+      "key": "SCTR-112"
+    },
+    "TC-SCTR-1-115": {
+      "key": "SCTR-113"
+    },
+    "TC-SCTR-1-116": {
+      "key": "SCTR-114"
+    },
+    "TC-SCTR-1-117": {
+      "key": "SCTR-115"
+    },
+    "TC-SCTR-1-118": {
+      "key": "SCTR-116"
+    },
+    "TC-SCTR-1-119": {
+      "key": "SCTR-117"
+    },
+    "TC-SCTR-1-120": {
+      "key": "SCTR-118"
+    },
+    "TC-SCTR-1-121": {
+      "key": "SCTR-119"
+    },
+    "TC-SCTR-1-122": {
+      "key": "SCTR-120"
+    },
+    "TC-SCTR-1-123": {
+      "key": "SCTR-121"
+    },
+    "TC-SCTR-1-124": {
+      "key": "SCTR-122"
+    },
+    "TC-SCTR-1-125": {
+      "key": "SCTR-123"
+    },
+    "TC-SCTR-1-126": {
+      "key": "SCTR-124"
+    },
+    "TC-SCTR-1-127": {
+      "key": "SCTR-125"
+    },
+    "TC-SCTR-1-128": {
+      "key": "SCTR-126"
+    },
+    "TC-SCTR-1-129": {
+      "key": "SCTR-127"
+    },
+    "TC-SCTR-1-130": {
+      "key": "SCTR-128"
+    },
+    "TC-SCTR-1-131": {
+      "key": "SCTR-129"
+    },
+    "TC-SCTR-1-132": {
+      "key": "SCTR-130"
+    },
+    "TC-SCTR-1-133": {
+      "key": "SCTR-131"
+    },
+    "TC-SCTR-1-134": {
+      "key": "SCTR-132"
+    },
+    "TC-SCTR-1-135": {
+      "key": "SCTR-133"
+    },
+    "TC-SCTR-1-136": {
+      "key": "SCTR-134"
+    },
+    "TC-SCTR-1-137": {
+      "key": "SCTR-135"
+    },
+    "TC-SCTR-1-138": {
+      "key": "SCTR-136"
+    },
+    "TC-SCTR-1-139": {
+      "key": "SCTR-137"
+    },
+    "TC-SCTR-1-140": {
+      "key": "SCTR-138"
+    },
+    "TC-SCTR-1-141": {
+      "key": "SCTR-139"
+    },
+    "TC-SCTR-1-142": {
+      "key": "SCTR-140"
+    },
+    "TC-SCTR-1-143": {
+      "key": "SCTR-141"
+    },
+    "TC-SCTR-1-145": {
+      "key": "SCTR-142"
+    },
+    "TC-SCTR-1-146": {
+      "key": "SCTR-143"
+    },
+    "TC-SCTR-1-147": {
+      "key": "SCTR-144"
+    },
+    "TC-SCTR-1-148": {
+      "key": "SCTR-145"
+    },
+    "TC-SCTR-1-149": {
+      "key": "SCTR-146"
+    },
+    "TC-SCTR-1-150": {
+      "key": "SCTR-147"
+    },
+    "TC-SCTR-1-151": {
+      "key": "SCTR-148"
+    },
+    "TC-SCTR-1-152": {
+      "key": "SCTR-149"
+    },
+    "TC-SCTR-1-153": {
+      "key": "SCTR-150"
+    },
+    "TC-SCTR-1-154": {
+      "key": "SCTR-151"
+    },
+    "TC-SCTR-1-155": {
+      "key": "SCTR-152"
+    },
+    "TC-SCTR-1-156": {
+      "key": "SCTR-153"
+    }
+  }
+}

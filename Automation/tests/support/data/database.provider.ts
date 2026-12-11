@@ -17,6 +17,9 @@ export class DatabaseDataProvider {
         if (this.db) {
             return this.db;
         }
+        if (!environment.dbPath) {
+            throw new Error(`Falta la variable de entorno "DB_PATH" para el ambiente "${environment.nombre}".`);
+        }
 
         const SQL = await initSqlJs();
         const yaExiste = existsSync(this.rutaArchivo);

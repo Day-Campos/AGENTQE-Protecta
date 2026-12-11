@@ -16,6 +16,8 @@ export default defineConfig({
 
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // SCTR-1 (@SCTR-1) crea cotizaciones reales: su feature fuerza 0 reintentos (@retries:0) y orden en serie
+  // (@mode:default). Para correrla sola, en 1 worker y solo en chromium: `npm run test:sctr`.
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
 
@@ -48,7 +50,8 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
-    
+      // SCTR-1 solo en chromium: otro navegador duplicaría las cotizaciones reales.
+      grepInvert: /@SCTR-1/,
     },
   ],
 });

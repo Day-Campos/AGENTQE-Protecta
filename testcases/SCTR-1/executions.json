@@ -1,0 +1,136 @@
+{
+  "TC-SCTR-1-001": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401010",
+    "script": "cotizacion.feature @TC-SCTR-1-001"
+  },
+  "TC-SCTR-1-002": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "No genera (credencial inválida)",
+    "script": "cotizacion.feature @TC-SCTR-1-002",
+    "nota": "La app muestra el error de credencial; no se lee el Excel; global Fallo, como se espera."
+  },
+  "TC-SCTR-1-010": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "No genera (Excel rechazado)",
+    "script": "cotizacion.feature @TC-SCTR-1-010",
+    "nota": "Excel rechazado (no es un xlsx válido); sin filas; global Fallo, como se espera."
+  },
+  "TC-SCTR-1-014": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401011",
+    "script": "cotizacion.feature @TC-SCTR-1-014"
+  },
+  "TC-SCTR-1-020": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401012",
+    "script": "cotizacion.feature @TC-SCTR-1-020"
+  },
+  "TC-SCTR-1-021": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401014",
+    "script": "cotizacion.feature @TC-SCTR-1-021"
+  },
+  "TC-SCTR-1-024": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "Fila 2: 401394",
+    "script": "cotizacion.feature @TC-SCTR-1-024",
+    "nota": "Fila 1 inválida por el framework (Productos vacío); fila 2 Éxito; global Fallo, como se espera."
+  },
+  "TC-SCTR-1-026": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401016 (Salud), 401018 (Pensión), 401019 (Ambos)",
+    "script": "cotizacion.feature @TC-SCTR-1-026"
+  },
+  "TC-SCTR-1-032": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401401",
+    "script": "cotizacion.feature @TC-SCTR-1-032"
+  },
+  "TC-SCTR-1-034": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401416",
+    "script": "cotizacion.feature @TC-SCTR-1-034"
+  },
+  "TC-SCTR-1-036": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401458",
+    "script": "cotizacion.feature @TC-SCTR-1-036",
+    "nota": "Usa TARIFARIO PENSIÓN SCTR 2026 V3 → V1 por indicación del PO (V3 está fallando)."
+  },
+  "TC-SCTR-1-037": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "Fila 2: 401397",
+    "script": "cotizacion.feature @TC-SCTR-1-037",
+    "nota": "Fila 1: la app responde \"No hay información con los parámetros enviados\"; fila 2 Éxito."
+  },
+  "TC-SCTR-1-048": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "Fila 2: 401414",
+    "script": "cotizacion.feature @TC-SCTR-1-048",
+    "nota": "Fila 1: la app no ofrece el tarifario inexistente; fila 2 Éxito."
+  },
+  "TC-SCTR-1-131": {
+    "fecha": "2026-12-10",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "400989",
+    "script": "cotizacion.feature @TC-SCTR-1-131"
+  },
+  "TC-SCTR-1-134": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401004",
+    "script": "cotizacion.feature @TC-SCTR-1-134"
+  },
+  "TC-SCTR-1-137": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401005",
+    "script": "cotizacion.feature @TC-SCTR-1-137"
+  },
+  "TC-SCTR-1-155": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "Fila 2: 401400",
+    "script": "cotizacion.feature @TC-SCTR-1-155",
+    "nota": "Fila 1: la app solo ofrece RUC; fila 2 Éxito."
+  },
+  "TC-SCTR-1-156": {
+    "fecha": "2026-12-11",
+    "tipo": "Automatizada (Playwright)",
+    "resultado": "exitoso",
+    "evidencia": "401007 (PENDIENTE de aprobación técnica)",
+    "script": "cotizacion.feature @TC-SCTR-1-156",
+    "nota": "Éxito con observación: la app muestra el número y el mensaje de aprobación por el área técnica (Q47)."
+  }
+}
