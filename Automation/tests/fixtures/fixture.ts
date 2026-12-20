@@ -14,6 +14,8 @@ import { SctrMenuPage } from '../pages/sctr-menu.page';
 import { SctrCotizadorPage } from '../pages/sctr-cotizador.page';
 import { DialogoPage } from '../pages/common/dialogo.page';
 import { CotizacionSctrFlow } from '../flows/cotizacion-sctr.flow';
+import { SctrGeneralFlow } from '../flows/sctr-general.flow';
+import { SctrEmisionFlow } from '../flows/sctr-emision.flow';
 
 // Registra aquí, por secciones, cada Page Object, flujo y cliente de API nuevo.
 type MisFixtures = {
@@ -30,6 +32,8 @@ type MisFixtures = {
   busquedaFlow: BusquedaFlow;
   exportacionFlow: ExportacionFlow;
   cotizacionSctrFlow: CotizacionSctrFlow;
+  sctrGeneralFlow: SctrGeneralFlow;
+  sctrEmisionFlow: SctrEmisionFlow;
   // ---------- API clients ----------
   // ---------- Soporte ----------
   serviciosExternosStub: ServiciosExternosStub;
@@ -52,6 +56,8 @@ export const test = base.extend<MisFixtures>({
   busquedaFlow: async ({ page }, use) => { await use(new BusquedaFlow(page)); },
   exportacionFlow: async ({ page }, use) => { await use(new ExportacionFlow(page)); },
   cotizacionSctrFlow: async ({ page }, use) => { await use(new CotizacionSctrFlow(page)); },
+  sctrGeneralFlow: async ({ page }, use) => { await use(new SctrGeneralFlow(page)); },
+  sctrEmisionFlow: async ({ page }, use) => { await use(new SctrEmisionFlow(page)); },
   // ---------- API clients ----------
   // scopusClient: async ({ request }, use) => { await use(new ScopusClient(request, environment.apiBaseUrl)); },
   // ---------- Soporte ----------

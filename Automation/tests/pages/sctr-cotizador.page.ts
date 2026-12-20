@@ -198,6 +198,15 @@ export class SctrCotizadorPage extends BasePage {
         await expect(campos).toHaveCount(2);
         await campos.nth(0).fill(trabajadores);
         await campos.nth(1).fill(planilla);
+        // Al salir del campo de trabajadores la app puede recalcular y pisar la planilla (con cifras grandes la deja cortada):
+        // se espera un momento y, si el valor ya no es el del Excel, se vuelve a escribir (máx. 3 veces).
+        const solo = (v: string) => v.replace(/\D/g, '');
+        for (let i = 0; i < 3; i++) {
+            await this.page.waitForTimeout(600);
+            if (solo(await campos.nth(1).inputValue()) === solo(planilla) && solo(await campos.nth(0).inputValue()) === solo(trabajadores)) break;
+            await campos.nth(0).fill(trabajadores);
+            await campos.nth(1).fill(planilla);
+        }
     }
 
     async calcular() {
@@ -214,6 +223,60 @@ export class SctrCotizadorPage extends BasePage {
     async esperarUbicacion(timeout = 15_000) {
         await expect.poll(async () => (await Promise.all(['DEPARTAMENTO (*)', 'PROVINCIA (*)', 'DISTRITO (*)']
             .map((e) => this.valorNgSelect(e)))).every((v) => v !== ''), { timeout }).toBe(true).catch(() => undefined);
+    }
+
+    /**
+     * Propuesta (%) de la tabla SCTR <sección>: se habilita después de Calcular, solo en las categorías con trabajadores.
+     * Escribe el valor en las casillas habilitadas, sale del campo y espera el recálculo de la aplicación.
+     */
+    async ingresarPropuestaPorcentaje(seccion: SeccionSctr, valor: string): Promise<string[]> {
+        const bloque = this.seccion(seccion);
+        const escritas: string[] = [];
+        for (const categoria of ['Administrativo', 'Obrero', 'Obrero Alto Riesgo']) {
+            const campo = bloque.getByRole('row').filter({ has: this.page.getByRole('cell', { name: categoria, exact: true }) }).locator('input[type="text"]').first();
+            if (!(await campo.count()) || !(await campo.isEnabled())) continue;
+            await campo.scrollIntoViewIfNeeded();
+            await campo.fill(valor);
+            const recalculo = this.page.waitForResponse((r) => /GetReTariff|Quotation|Tariff/i.test(r.url()), { timeout: 8_000 }).catch(() => undefined);
+            await campo.press('Tab');
+            await recalculo;
+            await this.esperarCarga();
+            escritas.push(categoria);
+        }
+        if (!escritas.length) throw new Error(`La aplicación no habilitó ninguna casilla Propuesta (%) en SCTR ${seccion}`);
+        return escritas;
+    }
+
+    // ---------- Comentario y archivos de sustento ----------
+    private campoComentario() { return this.raiz().locator('textarea[placeholder="Comentario"]'); }
+    private inputArchivos() { return this.raiz().locator('input[type="file"]'); }
+    private filasArchivos() {
+        return this.raiz().locator('table').filter({ has: this.page.getByRole('columnheader', { name: 'Nombre' }) })
+            .filter({ has: this.page.getByRole('columnheader', { name: 'Tamaño' }) }).locator('tbody tr');
+    }
+
+    /** Escribe el comentario; devuelve lo que quedó en el campo (la aplicación limita a 4000 caracteres). */
+    async escribirComentario(texto: string): Promise<string> {
+        await this.campoComentario().scrollIntoViewIfNeeded();
+        await this.campoComentario().fill(texto);
+        return this.campoComentario().inputValue();
+    }
+
+    async subirArchivos(rutas: string[]) {
+        await this.inputArchivos().setInputFiles(rutas);
+        await expect(this.filasArchivos()).toHaveCount(rutas.length, { timeout: 15_000 });
+        await this.filasArchivos().last().scrollIntoViewIfNeeded();
+    }
+
+    async nombresArchivosCargados(): Promise<string[]> {
+        return (await this.filasArchivos().locator('td:first-child').allInnerTexts()).map((t) => t.trim());
+    }
+
+    /** Elimina (papelera de la columna Acción) el archivo cargado con ese nombre. */
+    async eliminarArchivo(nombre: string) {
+        const antes = await this.filasArchivos().count();
+        await this.filasArchivos().filter({ hasText: nombre }).first().locator('td').last().locator('button, a, i, img, svg, span').first().click();
+        await expect(this.filasArchivos()).toHaveCount(antes - 1, { timeout: 10_000 });
     }
 
     // ---------- Lectura de estado ----------

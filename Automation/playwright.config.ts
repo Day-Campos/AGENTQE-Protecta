@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import { defineBddConfig, cucumberReporter } from 'playwright-bdd';
+import { resolve } from 'node:path';
 import { environment } from './tests/support/environment';
+
+// Reporter oficial (HTML + PDF + JSON con el diseño de pdf-report-kit/example)
+const reportKit = resolve(__dirname, '../pdf-report-kit/reporter.cjs');
 
 const testDir = defineBddConfig({
   features: 'tests/features/**/*.feature',
@@ -22,11 +26,17 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
 
   reporter: [
+    ['list'],
     ['html', { open: 'never' }],
     cucumberReporter('json', {
       outputFile: 'reports/json/cucumber-report.json',
       skipAttachments: false,
     }),
+    [reportKit, {
+      projectName: 'SCTR',
+      projectType: 'web',
+      outputDir: resolve(__dirname, 'reports'),
+    }],
   ],
 
 
@@ -51,7 +61,7 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       // SCTR-1 solo en chromium: otro navegador duplicaría las cotizaciones reales.
-      grepInvert: /@SCTR-1/,
+      grepInvert: /@SCTR-1|@SCTR-GENERAL/,
     },
   ],
 });

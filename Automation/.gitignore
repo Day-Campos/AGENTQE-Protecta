@@ -8,6 +8,11 @@ node_modules/
 /playwright/.auth/
 /reports/json/
 /reports/html-report/
+# Salidas del reporter pdf-report-kit
+/reports/playwright-report.html
+/reports/playwright-report.pdf
+/reports/playwright-results.json
+/reports/evidence/
 # Registro local de cotizaciones SCTR creadas en el ambiente
 /reports/sctr/
 

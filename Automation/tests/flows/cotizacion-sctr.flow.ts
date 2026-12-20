@@ -251,7 +251,8 @@ export class CotizacionSctrFlow extends BaseFlow {
                 // pendiente de aprobación por el área técnica. Falta cualquiera de los dos → Fallo con captura.
                 if (numero) rf.numeroCotizacion = numero; // se registra la cotización creada aunque la fila termine en Fallo
                 if (!numero) throw new Error(`Con Trabajos en Mina no se obtuvo número de cotización. Mensaje: ${final}`);
-                if (!/pendiente\s+de\s+aprobaci[oó]n[\s\S]*t[eé]cnica/i.test(final)) {
+                // La app usa varias redacciones: "pendiente de aprobación por el área técnica", "derivada a técnica … esperar la aprobación de la EPS y de PROTECTA"
+                if (!/pendiente\s+de\s+aprobaci[oó]n[\s\S]*t[eé]cnica|deriv\w*\s+a\s+(?:la\s+)?(?:[aá]rea\s+)?t[eé]cnica/i.test(final)) {
                     throw new Error(`Con Trabajos en Mina no apareció el mensaje de pendiente de aprobación por el área técnica. Mensaje: ${final}`);
                 }
                 rf.observacion = `Pendiente de aprobación por el área técnica: ${final}`;

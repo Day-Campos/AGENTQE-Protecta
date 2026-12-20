@@ -15,6 +15,10 @@
     "report:cucumber": "node generate-report.js",
     "test:reporte": "run-s -c clean:reports test report:cucumber",
     "test:mock": "bash scripts/test-mock.sh",
+    "test:sctr-general": "node scripts/run-sctr-general.js",
+    "test:sctr-general:todos": "node scripts/run-sctr-general.js --todos",
+    "test:sctr-general:emision": "node scripts/run-sctr-general.js --emision",
+    "test:sctr-general:completo": "node scripts/run-sctr-general.js --completo",
     "test:sctr": "bddgen --tags \"@SCTR-1 and @web and not @inactivo\" && playwright test --project=chromium --workers=1 --retries=0"
   },
   "keywords": [],

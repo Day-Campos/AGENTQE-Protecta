@@ -24,6 +24,41 @@ export function leerHojaXlsx(ruta: string, nombreHoja: string): string[][] {
     return leerFilas(hoja, compartidasDe(entradas), normalizarValor);
 }
 
+/**
+ * Celdas de una hoja pintadas de naranja (relleno sólido), como conjunto de referencias "AB17".
+ * Naranja = RGB con matiz entre 10° y 40° y algo de saturación (cubre FCE5D5, F8CBAD, ED7D31, FFA500…) o el tema accent2.
+ */
+export function celdasNaranjas(ruta: string, nombreHoja: string): Set<string> {
+    const entradas = leerZip(fs.readFileSync(ruta));
+    const destino = rutaDeHoja(entradas, nombreHoja);
+    const hoja = destino ? entradas.get(destino) : undefined;
+    if (!hoja) throw new Error(`El Excel ${ruta} no contiene la hoja "${nombreHoja}"`);
+    const estilos = entradas.get('xl/styles.xml') ?? '';
+    const rellenos = [...(/<fills\b[^>]*>([\s\S]*?)<\/fills>/.exec(estilos)?.[1] ?? '').matchAll(/<fill>([\s\S]*?)<\/fill>/g)].map((m) => esNaranja(m[1]));
+    const xfs = [...(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(estilos)?.[1] ?? '').matchAll(/<xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g)]
+        .map((m) => rellenos[Number(/\bfillId="(\d+)"/.exec(m[1])?.[1] ?? 0)] ?? false);
+    const resultado = new Set<string>();
+    for (const c of hoja.matchAll(/<c\b([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g)) {
+        const ref = /\br="([A-Z]+\d+)"/.exec(c[1])?.[1];
+        const estilo = /\bs="(\d+)"/.exec(c[1])?.[1];
+        if (ref && estilo && xfs[Number(estilo)]) resultado.add(ref);
+    }
+    return resultado;
+}
+
+function esNaranja(relleno: string): boolean {
+    if (!/patternType="solid"/.test(relleno)) return false;
+    if (/<fgColor\b[^>]*\btheme="5"/.test(relleno)) return true;
+    const rgb = /<fgColor\b[^>]*\brgb="(?:FF)?([0-9A-Fa-f]{6})"/.exec(relleno)?.[1];
+    if (!rgb) return false;
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(rgb.slice(i, i + 2), 16));
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    if (max === min || (max - min) / max < 0.08) return false;
+    const matiz = max === r ? 60 * (((g - b) / (max - min)) % 6) : max === g ? 60 * ((b - r) / (max - min) + 2) : 60 * ((r - g) / (max - min) + 4);
+    const grados = (matiz + 360) % 360;
+    return grados >= 10 && grados <= 40;
+}
+
 /** Recorta espacios (Q30) y convierte números guardados como 2.0000000006E10 o 1000.0 a su texto plano. */
 export function normalizarValor(valor: string): string {
     const v = (valor ?? '').trim();

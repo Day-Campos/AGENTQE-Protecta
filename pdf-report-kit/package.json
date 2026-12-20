@@ -1,0 +1,17 @@
+{
+  "name": "@protecta/pdf-report-kit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reporter oficial de Playwright para reportes HTML y PDF",
+  "main": "reporter.cjs",
+  "scripts": {
+    "generate": "node reporter.cjs",
+    "check": "node --check reporter.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright": "^1.62.1"
+  }
+}

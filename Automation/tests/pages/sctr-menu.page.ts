@@ -26,6 +26,35 @@ export class SctrMenuPage extends BasePage {
         await expect(this.page).toHaveURL(/\/sctr\/cotizador/);
     }
 
+    /** Abre SCTR > <grupo> > <opción> (los grupos del menú se colapsan entre sí). */
+    private async abrirSubmenu(grupo: string, nombre: string) {
+        if (!(await this.opcion(nombre).isVisible())) {
+            if (!(await this.opcion(grupo).isVisible())) await this.opcion('SCTR').click();
+            await this.opcion(grupo).click();
+        }
+        await this.opcion(nombre).click();
+    }
+
+    /** Póliza > Emisión (/sctr/poliza/emitir). Si ya está ahí, recarga para empezar con el formulario vacío. */
+    async irAEmitir() {
+        if (/\/sctr\/poliza\/emitir/.test(this.page.url())) {
+            await this.page.reload();
+            return;
+        }
+        await this.abrirSubmenu('Póliza', 'Emisión');
+        await expect(this.page).toHaveURL(/\/sctr\/poliza\/emitir/);
+    }
+
+    /** Cotización > Consulta de Cotización (/sctr/consulta-cotizacion). */
+    async irAConsultaCotizacion() {
+        if (/\/sctr\/consulta-cotizacion/.test(this.page.url())) {
+            await this.page.reload();
+            return;
+        }
+        await this.abrirSubmenu('Cotización', 'Consulta de Cotización');
+        await expect(this.page).toHaveURL(/\/sctr\/consulta-cotizacion/);
+    }
+
     // ---------- Validaciones ----------
     async validarSesionIniciada() {
         await expect(this.botonCerrarSesion()).toBeVisible();

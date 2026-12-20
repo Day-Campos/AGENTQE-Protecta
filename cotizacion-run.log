@@ -1,0 +1,17 @@
+
+> aiqe-automation@1.0.0 test:sctr-general
+> node scripts/run-sctr-general.js
+
+
+Running 1 test using 1 worker
+
+[SCTR-GENERAL] CP-001: Validación ejecutada | CP-002: Validación ejecutada | CP-003: Validación ejecutada | CP-004: Validación ejecutada | CP-005: Validación ejecutada | CP-006: Validación ejecutada | CP-007: Validación ejecutada | CP-008: Validación ejecutada | CP-016: Éxito N° 408875 | CP-017: Éxito N° 408876 | CP-019: Éxito N° 408877 | CP-020: Éxito N° 408879 | CP-021: Éxito con observación N° 408880 | CP-022: Éxito N° 408881 | CP-023: Éxito N° 408883 | CP-024: Éxito N° 408884 | CP-025: Éxito N° 408885 | CP-026: Validación ejecutada | CP-027: Validación ejecutada | CP-028: Validación ejecutada | CP-029: Validación ejecutada | CP-030: Validación ejecutada | CP-033: Éxito N° 408888 | CP-034: Éxito N° 408889 | CP-035: Éxito N° 408890 | CP-036: Éxito N° 408919 | CP-037: Éxito N° 408920 | CP-038: Éxito N° 408922 | CP-039: Éxito N° 408923 | CP-040: Éxito N° 408924 | CP-041: Validación ejecutada | CP-042: Éxito N° 408926 | CP-043: Éxito N° 408927 | CP-044: Validación ejecutada | CP-045: Éxito N° 408892 | CP-046: Éxito N° 408893 | CP-047: Éxito N° 408894 | CP-048: Éxito N° 408896 | CP-049: Éxito N° 408897 | CP-089: Éxito con observación N° 408898 | CP-090: Éxito con observación N° 408899 | CP-091: Éxito con observación N° 408901 | CP-092: Éxito con observación N° 408902 | EX-001: Éxito N° 408903 | EX-002: Éxito N° 408905 | EX-003: Éxito N° 408906 | EX-004: Éxito N° 408907 | EX-005: Éxito N° 408909 | EX-006: Éxito N° 408910 | EX-007: Éxito N° 408911 | EX-008: Éxito N° 408913 | EX-009: Éxito N° 408914 | EX-010: Éxito N° 408915 | EX-011: Éxito N° 408917 | EX-012: Éxito N° 408918
+[SCTR-GENERAL] Copiadas a Emisión: CP-050=408875, CP-051=408876, CP-052=408877, CP-053=408879, CP-054=408881, CP-055=408884, CP-056=408888, CP-057=408889, CP-058=408890, CP-059=408919, CP-060=408920, CP-061=408922, CP-062=408923, CP-063=408924, CP-064=408926, CP-065=408927, CP-066=408892, CP-067=408893, CP-068=408894, CP-069=408896, CP-070=408897, CP-071=408903, CP-072=408905, CP-073=408906, CP-074=408907, CP-075=408909, CP-076=408910, CP-077=408911, CP-078=408913, CP-079=408914, CP-080=408915, CP-081=408917, CP-082=408918
+  ok 1 [chromium] › .features-gen\tests\features\sctr-general\sctr-general.feature.spec.js:7:3 › SCTR General - Cotización desde Excel › Ejecutar los casos de la hoja Cotización de SCTR-General @sctr-general @SCTR-GENERAL @web @retries:0 @timeout:3600000 @mode:default (35.5m)
+
+  Slow test file: [chromium] › .features-gen\tests\features\sctr-general\sctr-general.feature.spec.js (35.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (35.5m)
+[pdf-report-kit] HTML: C:\Users\ABC\Downloads\IA-Quality Engineering\clase8\AGENTQE\Automation\reports\playwright-report.html
+[pdf-report-kit] PDF: C:\Users\ABC\Downloads\IA-Quality Engineering\clase8\AGENTQE\Automation\reports\playwright-report.pdf
+FIN

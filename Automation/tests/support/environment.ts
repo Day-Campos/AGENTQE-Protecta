@@ -1,10 +1,10 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-export type NombreAmbiente = 'dev' | 'qa' | 'prod';
+export type NombreAmbiente = 'qa' | 'staging' | 'no-core';
 
 const raiz = path.resolve(__dirname, '../..');
-const nombreAmbiente = (process.env.ENV as NombreAmbiente) || 'dev';
+const nombreAmbiente = (process.env.ENV as NombreAmbiente) || 'qa'; // mismo valor por defecto que scripts/run-sctr-general.js
 
 dotenv.config({ path: path.resolve(raiz, `.env.${nombreAmbiente}`), quiet: true });
 dotenv.config({ path: path.resolve(raiz, '.env'), override: false, quiet: true });
