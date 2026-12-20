@@ -14,3 +14,4 @@ specs/*
 !specs/.gitkeep
 testcases/*
 !testcases/.gitkeep
+!testcases/SCTR-General.xlsx
