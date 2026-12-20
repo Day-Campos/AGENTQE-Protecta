@@ -154,6 +154,7 @@ Then('en la fila {int} cada tarifario mostrado queda con el valor de la fila', a
     expect(mostrados.length, 'tarifarios mostrados').toBeGreaterThan(0);
     for (const [seccion, valor] of mostrados) {
         const esperado = seccion === 'SALUD' ? fila.datos.tarifarioSalud : fila.datos.tarifarioPension;
+        if (!esperado) { expect(valor, `Tarifario ${seccion} (primero de la lista)`).not.toBe(''); continue; }
         expect(normalizarTexto(valor), `Tarifario ${seccion}`).toBe(normalizarTexto(esperado));
     }
 });

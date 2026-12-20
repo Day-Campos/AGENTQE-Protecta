@@ -145,7 +145,6 @@ export class CotizacionSctrFlow extends BaseFlow {
         const faltantes = [
             ['Tipo Documento', fila.tipoDocumento], ['Nro Documento', fila.nroDocumento], ['Oficina', fila.oficina],
             ['Productos', fila.productos], ['Tipo de Tasa', fila.tipoTasa],
-            ...(secciones ?? []).map((s) => [s === 'SALUD' ? 'Tarifario Salud' : 'Tarifario Pension', this.tarifarioDe(fila, s)]),
         ].filter(([, v]) => !v).map(([c]) => c);
         if (faltantes.length || !secciones) {
             rf.causa = faltantes.length

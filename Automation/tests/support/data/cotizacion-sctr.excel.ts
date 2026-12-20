@@ -35,7 +35,7 @@ const ENCABEZADO_PLANTILLA = [
     'Trabajos en Mina', 'Actividad a Realizar', 'Sub-Actividades', 'Tipo de Tasa', 'Tarifario Pension', 'Tarifario Salud',
     'Administrativo', '', 'Obrero', '', 'Obrero Alto Riesgo', '', 'Prima MS', 'Prima MP',
 ];
-const OBLIGATORIAS = ENCABEZADO_PLANTILLA.filter((c) => c && !['Nro', 'Actividad a Realizar', 'Sub-Actividades'].includes(c));
+const OBLIGATORIAS = ENCABEZADO_PLANTILLA.filter((c) => c && !['Nro', 'Actividad a Realizar', 'Sub-Actividades', 'Tarifario Pension', 'Tarifario Salud'].includes(c));
 
 export function normalizarTexto(s: string): string {
     return (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();

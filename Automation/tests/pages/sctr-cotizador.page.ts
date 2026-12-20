@@ -164,8 +164,10 @@ export class SctrCotizadorPage extends BasePage {
         return this.selectTarifario(seccion).isVisible();
     }
 
-    async seleccionarTarifario(seccion: SeccionSctr, tarifario: string) {
-        await this.elegirOpcionSelect(this.selectTarifario(seccion), tarifario, `Tarifario ${seccion}`);
+    /** Con tarifario se elige por nombre; vacío (el Excel ya no lo trae) se elige el primero de la lista. */
+    async seleccionarTarifario(seccion: SeccionSctr, tarifario = '') {
+        if (tarifario.trim()) await this.elegirOpcionSelect(this.selectTarifario(seccion), tarifario, `Tarifario ${seccion}`);
+        else await this.elegirPrimeraOpcionSelect(this.selectTarifario(seccion), `Tarifario ${seccion}`);
         await this.esperarCarga();
     }
 
@@ -371,6 +373,17 @@ export class SctrCotizadorPage extends BasePage {
 
     private async opcionSeleccionada(select: Locator): Promise<string> {
         return select.evaluate((s: HTMLSelectElement) => (s.selectedIndex >= 0 ? s.options[s.selectedIndex].text.replace(/\s+/g, ' ').trim() : ''));
+    }
+
+    /** Elige la primera opción real de un <select>, saltando el marcador ("Seleccione", valor vacío o -1). */
+    private async elegirPrimeraOpcionSelect(select: Locator, campo: string) {
+        await expect(select).toBeEnabled();
+        const opciones = await select.locator('option').evaluateAll((os) =>
+            os.map((o) => ({ valor: (o as HTMLOptionElement).value, texto: (o.textContent ?? '').replace(/\s+/g, ' ').trim() })));
+        const opcion = opciones.find((o) => o.valor !== '' && o.valor !== '-1' && !/^(--\s*)?selecc?ion/i.test(o.texto));
+        if (!opcion) throw new Error(`La aplicación no ofrece opciones en ${campo}`);
+        await select.selectOption(opcion.valor);
+        await expect(select).toHaveValue(opcion.valor);
     }
 
     /** Elige en un <select> la opción cuyo texto coincide sin distinguir mayúsculas, tildes ni espacios repetidos. */
