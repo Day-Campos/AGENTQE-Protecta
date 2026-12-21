@@ -71,7 +71,8 @@ Then('los casos que generan cotización terminan con éxito y su número queda e
     expect(falladas.map((f) => `${f.fila.nro}: ${f.veredicto}${f.detalle ? ` · ${f.detalle}` : ''}`)).toEqual([]);
 });
 
-Then('los casos de validación no generaron ninguna cotización', async ({ sctrGeneralFlow }) => {
-    const creadas = resultadoDe(sctrGeneralFlow).filas.filter((f) => !f.fila.generaCotizacion && f.numeroCotizacion);
-    expect(creadas.map((f) => f.fila.nro)).toEqual([]);
+Then('los casos de validación registraron el mensaje de la aplicación', async ({ sctrGeneralFlow }) => {
+    // Llegan hasta "Generar" y lo pulsan: el mensaje final queda en el detalle del reporte; no se exige un resultado concreto.
+    const sinRegistro = resultadoDe(sctrGeneralFlow).filas.filter((f) => !f.fila.generaCotizacion && !f.omitida && !f.detalle);
+    expect(sinRegistro.map((f) => f.fila.nro)).toEqual([]);
 });

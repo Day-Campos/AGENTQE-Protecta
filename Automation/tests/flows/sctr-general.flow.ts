@@ -49,13 +49,12 @@ function extrasDeLaFila(fila: FilaGeneralCotizacion) {
     };
 }
 
-const MARCA_SIN_GENERAR = 'CASO_DE_VALIDACION_SIN_GENERAR';
 
 /**
  * Flujo SCTR General: lee SCTR-General.xlsx y ejecuta la hoja "Cotización" REUTILIZANDO el flujo de SCTR-1
  * (CotizacionSctrFlow, sin modificarlo), agregando lo propio de este Excel:
  *  - Usuario por fila (SCTR_USER_<USUARIO> / SCTR_PASS_<USUARIO> del .env): una sesión por usuario, filas agrupadas por usuario.
- *  - Genera Cotizacion = NO: caso de validación; se llena el formulario como en SCTR-1 pero NUNCA se pulsa "Generar".
+ *  - Genera Cotizacion = NO: caso de validación; se llena el formulario, se pulsa "Generar" y se registra el mensaje final (sin anotar el número).
  *  - Nro Cotizacion: se escribe en el Excel apenas se crea cada cotización.
  *  - Una fila con Nro Cotizacion ya lleno no se vuelve a ejecutar (evita cotizaciones reales duplicadas).
  * Filtros opcionales por variable de entorno: SCTR_GENERAL_NROS ("CP-001,CP-007"), SCTR_GENERAL_USUARIO ("Comercial EPS"),
@@ -144,7 +143,13 @@ export class SctrGeneralFlow extends BaseFlow {
                 continue;
             }
             for (const f of filas) {
+                console.log(`[SCTR-GENERAL] ${f.nro} (${nombre}): iniciando...`);
+                const inicio = Date.now();
                 const res = await this.procesar(f, ruta);
+                const seg = (Date.now() - inicio) / 1000;
+                const duracion = seg >= 60 ? `${Math.floor(seg / 60)}m ${Math.round(seg % 60)}s` : `${seg.toFixed(1)}s`;
+                const color = /^[ÉE]xito/i.test(res.veredicto) ? '\x1b[32m' : /fall/i.test(res.veredicto) ? '\x1b[31m' : '\x1b[33m'; // verde / rojo / amarillo
+                console.log(`${color}[SCTR-GENERAL] ${f.nro}: ${res.veredicto}${res.numeroCotizacion ? ` N° ${res.numeroCotizacion}` : ''}${res.detalle ? ` · ${res.detalle.slice(0, 160)}` : ''} (${duracion})\x1b[0m`);
                 // Cada CP lleva la pantalla de ingreso al sistema: es lo que evidencia con qué usuario se ejecutó
                 if (capturaIngreso) res.evidenciasPrevias = [{ nombre: `Ingreso al sistema (usuario ${nombre})`, imagen: capturaIngreso }];
                 r.filas.push(res);
@@ -159,6 +164,7 @@ export class SctrGeneralFlow extends BaseFlow {
         // El flujo de SCTR-1 expone procesarFila como privado; se usa por corchetes para no modificar ese archivo.
         const procesarFila = (f: FilaGeneralCotizacion) => this.motor['procesarFila'](f);
         let base: ResultadoFilaSctr;
+        const mensajesValidacion: string[] = [];
         // Comentario y archivos de sustento: el flujo de SCTR-1 no los conoce; se hacen justo antes de pulsar "Aceptar"
         const extras = await this.prepararExtras(fila);
         if (fila.generaCotizacion) {
@@ -201,16 +207,14 @@ export class SctrGeneralFlow extends BaseFlow {
                 base.notas.push(`Intento ${intento - 1} falló por un error de la aplicación (${motivo}); se pulsó OK y se repitió la fila (intento ${intento})`);
             }
         } else {
+            // Caso de validación: llega hasta "Generar", lo pulsa y registra el mensaje final de la aplicación; ahí termina el caso.
             const dialogo = this.motor['dialogo'];
-            const original = dialogo.pulsar.bind(dialogo);
-            dialogo.pulsar = async (nombre: string, esperarCierre?: boolean) => {
-                if (/^generar$/i.test(nombre)) throw new Error(MARCA_SIN_GENERAR);
-                return original(nombre, esperarCierre);
-            };
+            const textoOriginal = dialogo.texto.bind(dialogo);
+            dialogo.texto = async () => { const t = await textoOriginal(); if (t) mensajesValidacion.push(t); return t; };
             try {
                 base = await procesarFila(fila);
             } finally {
-                dialogo.pulsar = original;
+                dialogo.texto = textoOriginal;
             }
         }
 
@@ -237,22 +241,27 @@ export class SctrGeneralFlow extends BaseFlow {
         }
         const res: ResultadoFilaGeneral = { fila, veredicto: base.resultado, numeroCotizacion: base.numeroCotizacion, escritoEnExcel: false, base };
         if (!fila.generaCotizacion) {
-            // Validación: no se creó cotización. Se registra el mensaje de la aplicación o que permitió llegar a Generar.
-            const llegoAGenerar = base.causa?.includes(MARCA_SIN_GENERAR);
+            // Validación: si llegó hasta Generar, el flujo lo pulsó; se registra el mensaje final de la aplicación (compáralo con el
+            // Resultado esperado). Si la app la frenó antes, se registra su mensaje de validación. El número NO se anota en el Excel.
             res.veredicto = 'Validación ejecutada';
-            res.detalle = llegoAGenerar
-                ? 'La aplicación permitió llegar a la confirmación de Generar; no se generó (Genera Cotizacion = NO). Compara con el Resultado esperado.'
-                : [base.mensaje && `Mensaje de la aplicación: ${base.mensaje}`,
-                   base.validaciones.length && `Validaciones: ${base.validaciones.map((v) => v.mensaje).join(' / ')}`,
-                   base.causa && `Causa: ${base.causa}`].filter(Boolean).join(' · ');
+            res.detalle = [
+                base.numeroCotizacion && `La aplicación generó la cotización N° ${base.numeroCotizacion} (no se anota en el Excel)`,
+                base.numeroCotizacion && mensajesValidacion.length && `Mensaje final: ${mensajesValidacion[mensajesValidacion.length - 1]}`,
+                base.mensaje && `Mensaje de la aplicación: ${base.mensaje}`,
+                base.validaciones.length && `Validaciones: ${base.validaciones.map((v) => v.mensaje).join(' / ')}`,
+                base.causa && `Causa: ${base.causa}`].filter(Boolean).join(' · ');
             return res;
         }
         const ultimoPaso = base.evidencias[base.evidencias.length - 1]?.nombre.replace(/^Fila \d+ - /, '');
         res.detalle = [base.observacion, base.causa, base.mensaje && `Mensaje: ${base.mensaje}`,
             base.resultado === 'Fallo' && `Último paso completado: ${ultimoPaso ?? '(ninguno)'}`].filter(Boolean).join(' · ') || undefined;
-        if (base.numeroCotizacion) {
+        // Fila en Fallo: el Excel no debe conservar un número (ni el de una corrida anterior ni uno obtenido a medias): queda en blanco.
+        // El número, si la app llegó a crearlo, queda igual en el detalle del reporte.
+        const fallo = base.resultado === 'Fallo';
+        if (fallo && base.numeroCotizacion) res.detalle = `${res.detalle ? res.detalle + ' · ' : ''}La app llegó a crear la cotización N° ${base.numeroCotizacion}, pero la fila falló: no se anotó en el Excel`;
+        if (base.numeroCotizacion || (fallo && fila.nroCotizacion)) {
             try {
-                escribirNroCotizacion(fila.filaExcel, base.numeroCotizacion, ruta);
+                escribirNroCotizacion(fila.filaExcel, fallo ? '' : base.numeroCotizacion!, ruta);
                 res.escritoEnExcel = true;
             } catch (e) {
                 // Excel abierto/bloqueado: el número no se pierde (queda en el reporte y en reports/sctr/cotizaciones-creadas.csv)

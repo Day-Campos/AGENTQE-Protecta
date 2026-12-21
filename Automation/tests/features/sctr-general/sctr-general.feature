@@ -14,4 +14,4 @@ Característica: SCTR General - Cotización desde Excel
     Cuando se ejecutan los casos de la hoja Cotización de SCTR-General
     Entonces ninguna sesión de usuario falló al autenticarse
     Y los casos que generan cotización terminan con éxito y su número queda en el Excel
-    Y los casos de validación no generaron ninguna cotización
+    Y los casos de validación registraron el mensaje de la aplicación
