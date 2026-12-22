@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
+import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
 
 /**
  * Validaciones de Renovación SCTR (REN-001, REN-002, REN-003, REN-040). Solo observa: nunca pulsa PROCESAR.
@@ -15,12 +16,14 @@ const OUT = path.resolve(__dirname, '../reports/procesos/renovacion-validaciones
 const RESULTADOS = `${OUT}/resultados.json`;
 fs.mkdirSync(OUT, { recursive: true });
 
+// Pólizas desde la hoja "Renovación" de SCTR-General.xlsx (la emisión las copia ahí según la Grilla)
+const POLIZA = new Map(leerCasosProceso('Renovación').map((c) => [c.nro, c.poliza]));
 const CASOS = [
-    { nro: 'REN-001', poliza: '5000007850', modificar: false },
-    { nro: 'REN-002', poliza: '2000001268', modificar: true },
-    { nro: 'REN-003', poliza: '2000001272', modificar: false },
-    { nro: 'REN-040', poliza: '5000007845', modificar: false },
-].filter(c => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro));
+    { nro: 'REN-001', poliza: POLIZA.get('REN-001') ?? '', modificar: false },
+    { nro: 'REN-002', poliza: POLIZA.get('REN-002') ?? '', modificar: true },
+    { nro: 'REN-003', poliza: POLIZA.get('REN-003') ?? '', modificar: false },
+    { nro: 'REN-040', poliza: POLIZA.get('REN-040') ?? '', modificar: false },
+].filter(c => c.poliza && (!process.env.CASOS || process.env.CASOS.split(',').includes(c.nro)));
 
 const hora = () => new Date().toTimeString().slice(0, 8);
 const log = (nro: string, m: string) => console.log(`[VALIDACION-REN ${hora()}] ${nro}: ${m}`);

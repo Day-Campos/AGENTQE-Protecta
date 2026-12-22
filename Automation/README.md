@@ -52,13 +52,23 @@ Usa el Excel `testcases/SCTR-General.xlsx` (otra ruta: variable `SCTR_GENERAL_XL
 cd Automation
 npm run test:sctr-general                    # hoja Cotización
 npm run test:sctr-general:todos              # Cotización, reejecutando las filas que ya tienen número (sobrescribe)
-npm run test:sctr-general:emision            # hoja Emisión (usa los Nro Cotizacion ya copiados)
+npm run test:sctr-general:emision            # hoja Emisión (usa los Nro Cotizacion copiados desde Cotización)
 npm run test:sctr-general:completo           # Cotización y luego Emisión
 ```
+### Traspaso automático de números (según la hoja Grilla)
+- **Al terminar Cotización** (aunque la corrida se corte a mitad), las cotizaciones que aún no están en Emisión pasan a la hoja Emisión según su color: cada una va a la siguiente fila de Emisión de su mismo color (Salud verde, Pensión amarillo, Mixta azul) que esté vacía o tenga un número de un ciclo anterior. En esas filas se borran las pólizas para que la emisión las vuelva a emitir. Las naranjas (no aprobadas) no se copian; las que sobran quedan de reserva en Cotización.
+- **Al terminar Emisión**, las pólizas pasan a Inclusión, Exclusión, Neteo y Renovación: cada caso recibe la póliza de Emisión de su mismo tipo, tipo de renovación y facturación (según el nombre del caso). Las validaciones usan las pólizas amarillas y Renovación usa además las grises. De una póliza mixta se usa solo el número de Salud.
+- Antes de sobrescribir se guarda un respaldo en `reports/respaldos/` (no se versiona). Si el Excel estaba abierto, el traspaso no se hace: ciérralo y ejecútalo a mano:
+```bash
+npm run sctr:asignar                         # los dos traspasos: Cotización → Emisión y Emisión → procesos
+npm run sctr:asignar-cotizaciones            # solo Cotización → Emisión
+npm run sctr:asignar-polizas                 # solo Emisión → Inclusión/Exclusión/Neteo/Renovación
+```
+
 Filtros (variables de entorno): `SCTR_GENERAL_NROS="CP-050,CP-080"` (solo esas filas), `SCTR_GENERAL_USUARIO="Comercial EPS"`, `SCTR_GENERAL_REEJECUTAR=1`, `SCTR_EMISION_REEJECUTAR=1` (emite filas que ya tienen póliza), `SCTR_EMISION_TRAMA=<ruta>` (por defecto `tests/resources/upload/TRAMA 1.xlsx`).
 
 ## SCTR: Inclusión, Exclusión, Neteo y Renovación
-Scripts en `explora/` (configuración propia `explora/explora.config.ts`: 1 worker, navegador visible). Toman las pólizas de `explora/casos-<proceso>.json` (copiadas de las pestañas del Excel) y entran con el usuario **Comercial** (`SCTR_USER_COMERCIAL` / `SCTR_PASS_COMERCIAL`).
+Scripts en `explora/` (configuración propia `explora/explora.config.ts`: 1 worker, navegador visible). Toman los casos y pólizas de la pestaña de cada proceso en `testcases/SCTR-General.xlsx` (la emisión las copia ahí) y entran con el usuario **Comercial** (`SCTR_USER_COMERCIAL` / `SCTR_PASS_COMERCIAL`).
 
 | Proceso | Casos funcionales (procesan de verdad) | Validaciones (no pulsan PROCESAR) | Trama |
 |---|---|---|---|
@@ -91,7 +101,7 @@ CASOS="INC-001,INC-022" npm run sctr:inclusion
 ## Ejecutar desde otra PC
 1. **Instalar**: [Node.js LTS](https://nodejs.org/es/download) (20 o superior; se probó con 26) y [Git](https://git-scm.com/downloads). Verifica con `node --version` y `npm --version`.
 2. **Traer el proyecto** completo (clonar el repositorio o copiar la carpeta). Deben estar:
-   - `Automation/` con `explora/` (scripts y `casos-*.json`) y `tests/resources/upload/` (las tramas).
+   - `Automation/` con `explora/` (scripts) y `tests/resources/upload/` (las tramas).
    - `testcases/SCTR-General.xlsx` (Excel de casos; cotización y emisión lo leen y escriben).
    - `pdf-report-kit/` (reporter de `playwright.config.ts`, para cotización y emisión).
    Si `explora/` y las tramas aún no están en el repositorio, súbelos (commit) o cópialos a mano.
@@ -106,7 +116,7 @@ CASOS="INC-001,INC-022" npm run sctr:inclusion
 6. **Verificar** sin ejecutar nada:
    ```bash
    npx tsc --noEmit                                           # sin errores
-   npx playwright test -c explora/explora.config.ts --list   # debe listar 8 tests
+   npx playwright test -c explora/explora.config.ts --list   # debe listar 10 tests
    ```
 7. **Ejecutar** primero algo que no procese, por ejemplo `npm run sctr:renovacion:validaciones`.
 

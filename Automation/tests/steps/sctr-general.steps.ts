@@ -3,7 +3,19 @@ import { expect } from '@playwright/test';
 import { Given, When, Then } from '../fixtures/fixture';
 import { environment } from '../support/environment';
 import { registrarCotizaciones } from '../support/sctr/registro-cotizaciones';
-import { RUTA_SCTR_GENERAL, esFilaExtra, propagarCotizacionesAEmision } from '../support/data/sctr-general.excel';
+import { RUTA_SCTR_GENERAL, esFilaExtra } from '../support/data/sctr-general.excel';
+import { propagarCotizacionesAEmision, resumenCopiaEmision } from '../support/data/sctr-procesos.excel';
+
+/** Copia a Emisión toda cotización vigente que aún no esté allí (las naranjas no); si el Excel está abierto, solo avisa. */
+async function copiarCotizacionesAEmision($testInfo: { attach: (n: string, o: { body: string; contentType: string }) => Promise<void> }) {
+    try {
+        const texto = resumenCopiaEmision(propagarCotizacionesAEmision());
+        console.log('[SCTR-GENERAL] ' + texto);
+        await $testInfo.attach('Cotizaciones copiadas a Emisión', { body: texto, contentType: 'text/plain' });
+    } catch (e) {
+        console.log(`[SCTR-GENERAL] No se pudieron copiar los números a la hoja Emisión (¿Excel abierto?): ${(e as Error).message}. Luego ejecuta: npm run sctr:asignar-cotizaciones`);
+    }
+}
 import { ResultadoEjecucionGeneral, SctrGeneralFlow } from '../flows/sctr-general.flow';
 
 function resultadoDe(flow: SctrGeneralFlow): ResultadoEjecucionGeneral {
@@ -20,7 +32,8 @@ Given('el Excel SCTR-General con los casos cargados', async ({ $test }) => {
 
 // ---------- Cuando ----------
 When('se ejecutan los casos de la hoja Cotización de SCTR-General', async ({ sctrGeneralFlow, $testInfo }) => {
-    const r = await sctrGeneralFlow.ejecutar();
+    // Al terminar (aunque la corrida falle a mitad) las cotizaciones nuevas pasan a Emisión según su color en la Grilla
+    const r = await sctrGeneralFlow.ejecutar().finally(() => copiarCotizacionesAEmision($testInfo));
     // Las filas EX-xxx solo abastecen la emisión: se ejecutan y escriben su número, pero no van al reporte HTML/PDF
     const enReporte = r.filas.filter((f) => !esFilaExtra(f.fila.nro));
 
@@ -51,14 +64,6 @@ When('se ejecutan los casos de la hoja Cotización de SCTR-General', async ({ sc
     const creadas = registrarCotizaciones(environment.nombre, r.filas.filter((f) => f.numeroCotizacion)
         .map((f) => ({ caso: `SCTR-General ${f.fila.nro}`, fila: f.fila.filaExcel, producto: f.fila.productos, numero: f.numeroCotizacion! })));
     if (creadas) await $testInfo.attach('Cotizaciones creadas', { body: creadas, contentType: 'text/plain' });
-
-    // Los números nuevos (salvo las celdas naranjas) se copian también a la hoja Emisión
-    try {
-        const copiadas = propagarCotizacionesAEmision(r.filas.filter((f) => f.escritoEnExcel).map((f) => f.fila.filaExcel), r.ruta);
-        console.log('[SCTR-GENERAL] Copiadas a Emisión: ' + (copiadas.map((c) => `${c.nro}=${c.nroCotizacion}`).join(', ') || 'ninguna'));
-    } catch (e) {
-        console.log(`[SCTR-GENERAL] No se pudieron copiar los números a la hoja Emisión (¿Excel abierto?): ${(e as Error).message}`);
-    }
 });
 
 // ---------- Entonces ----------

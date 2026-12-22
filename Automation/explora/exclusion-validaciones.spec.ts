@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
+import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
 
 /**
  * Validaciones de Exclusión SCTR (EXC-025 a EXC-031). Solo observa: nunca pulsa PROCESAR.
@@ -15,15 +16,17 @@ const TRAMA_ERRADA = path.resolve(__dirname, '../tests/resources/upload/TRAMA 1 
 const RESULTADOS = `${OUT}/resultados.json`;
 fs.mkdirSync(OUT, { recursive: true });
 
+// Pólizas desde la hoja "Exclusión" de SCTR-General.xlsx (la emisión las copia ahí según la Grilla)
+const POLIZA = new Map(leerCasosProceso('Exclusión').map((c) => [c.nro, c.poliza]));
 const CASOS: Array<{ nro: string; poliza: string; tipo: 'situacion' | 'trama' | 'desde' }> = [
-    { nro: 'EXC-025', poliza: '5000007845', tipo: 'situacion' },
-    { nro: 'EXC-026', poliza: '5000007850', tipo: 'trama' },
-    { nro: 'EXC-027', poliza: '5000007850', tipo: 'desde' },
-    { nro: 'EXC-028', poliza: '2000001268', tipo: 'desde' },
-    { nro: 'EXC-029', poliza: '2000001272', tipo: 'desde' },
-    { nro: 'EXC-030', poliza: '5000007860', tipo: 'desde' },
-    { nro: 'EXC-031', poliza: '5000007865', tipo: 'desde' },
-].filter(c => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro)) as never;
+    { nro: 'EXC-025', poliza: POLIZA.get('EXC-025') ?? '', tipo: 'situacion' },
+    { nro: 'EXC-026', poliza: POLIZA.get('EXC-026') ?? '', tipo: 'trama' },
+    { nro: 'EXC-027', poliza: POLIZA.get('EXC-027') ?? '', tipo: 'desde' },
+    { nro: 'EXC-028', poliza: POLIZA.get('EXC-028') ?? '', tipo: 'desde' },
+    { nro: 'EXC-029', poliza: POLIZA.get('EXC-029') ?? '', tipo: 'desde' },
+    { nro: 'EXC-030', poliza: POLIZA.get('EXC-030') ?? '', tipo: 'desde' },
+    { nro: 'EXC-031', poliza: POLIZA.get('EXC-031') ?? '', tipo: 'desde' },
+].filter(c => c.poliza && (!process.env.CASOS || process.env.CASOS.split(',').includes(c.nro))) as never;
 
 const hora = () => new Date().toTimeString().slice(0, 8);
 const log = (nro: string, m: string) => console.log(`[VALIDACION-EXC ${hora()}] ${nro}: ${m}`);

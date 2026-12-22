@@ -3,6 +3,18 @@ import { expect } from '@playwright/test';
 import { Given, When, Then } from '../fixtures/fixture';
 import { RUTA_SCTR_GENERAL } from '../support/data/sctr-general.excel';
 import { ResultadoEjecucionEmision, SctrEmisionFlow } from '../flows/sctr-emision.flow';
+import { propagarPolizasAProcesos, resumenAsignacionProcesos } from '../support/data/sctr-procesos.excel';
+
+/** Copia las pólizas de Emisión a los procesos; si el Excel está abierto, solo avisa. */
+async function copiarPolizasAProcesos($testInfo: { attach: (n: string, o: { body: string; contentType: string }) => Promise<void> }) {
+    try {
+        const texto = resumenAsignacionProcesos(propagarPolizasAProcesos());
+        console.log('[SCTR-EMISION] ' + texto);
+        await $testInfo.attach('Pólizas copiadas a procesos', { body: texto, contentType: 'text/plain' });
+    } catch (e) {
+        console.log(`[SCTR-EMISION] No se pudieron copiar las pólizas a Inclusión/Exclusión/Neteo/Renovación (¿Excel abierto?): ${(e as Error).message}. Luego ejecuta: npm run sctr:asignar-polizas`);
+    }
+}
 
 function resultadoDe(flow: SctrEmisionFlow): ResultadoEjecucionEmision {
     if (!flow.resultado) throw new Error('La ejecución de la emisión SCTR General no se inició');
@@ -18,7 +30,8 @@ Given('el Excel SCTR-General con las cotizaciones listas para emitir', async ({ 
 
 // ---------- Cuando ----------
 When('se ejecutan los casos de la hoja Emisión de SCTR-General', async ({ sctrEmisionFlow, $testInfo }) => {
-    const r = await sctrEmisionFlow.ejecutar();
+    // Al terminar (aunque la corrida falle a mitad) las pólizas pasan a Inclusión, Exclusión, Neteo y Renovación según la Grilla
+    const r = await sctrEmisionFlow.ejecutar().finally(() => copiarPolizasAProcesos($testInfo));
 
     // Mismo nombre y forma de adjunto que la hoja Cotización: el reporte HTML/PDF lo expande en un caso por fila
     const resumen = {

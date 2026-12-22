@@ -46,6 +46,30 @@ export function celdasNaranjas(ruta: string, nombreHoja: string): Set<string> {
     return resultado;
 }
 
+/**
+ * Color de relleno sólido de cada celda de una hoja: referencia "AB17" → RGB en mayúsculas sin alfa ("D9E2F3").
+ * Solo colores RGB explícitos (los de la hoja Grilla de SCTR-General); las celdas sin relleno no aparecen.
+ */
+export function coloresCeldas(ruta: string, nombreHoja: string): Map<string, string> {
+    const entradas = leerZip(fs.readFileSync(ruta));
+    const destino = rutaDeHoja(entradas, nombreHoja);
+    const hoja = destino ? entradas.get(destino) : undefined;
+    if (!hoja) throw new Error(`El Excel ${ruta} no contiene la hoja "${nombreHoja}"`);
+    const estilos = entradas.get('xl/styles.xml') ?? '';
+    const rellenos = [...(/<fills\b[^>]*>([\s\S]*?)<\/fills>/.exec(estilos)?.[1] ?? '').matchAll(/<fill\b[^>]*?(?:\/>|>([\s\S]*?)<\/fill>)/g)]
+        .map((m) => (/patternType="solid"/.test(m[1] ?? '') ? /<fgColor\b[^>]*\brgb="(?:[0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})"/.exec(m[1])?.[1]?.toUpperCase() : undefined));
+    const xfs = [...(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/.exec(estilos)?.[1] ?? '').matchAll(/<xf\b([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g)]
+        .map((m) => rellenos[Number(/\bfillId="(\d+)"/.exec(m[1])?.[1] ?? 0)]);
+    const resultado = new Map<string, string>();
+    for (const c of hoja.matchAll(/<c\b([^>]*?)(?:\/>|>[\s\S]*?<\/c>)/g)) {
+        const ref = /\br="([A-Z]+\d+)"/.exec(c[1])?.[1];
+        const estilo = /\bs="(\d+)"/.exec(c[1])?.[1];
+        const color = estilo ? xfs[Number(estilo)] : undefined;
+        if (ref && color) resultado.set(ref, color);
+    }
+    return resultado;
+}
+
 function esNaranja(relleno: string): boolean {
     if (!/patternType="solid"/.test(relleno)) return false;
     if (/<fgColor\b[^>]*\btheme="5"/.test(relleno)) return true;

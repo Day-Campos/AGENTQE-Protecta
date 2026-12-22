@@ -4,6 +4,7 @@ import path from 'path';
 import { leerXlsx } from '../tests/support/data/xlsx.reader';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
+import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
 
 /**
  * Neteo SCTR en lote (pago a Crédito si lo pide): igual que la exclusión pero con la pestaña NETEO y la trama TRAMA 1- Neteo
@@ -13,8 +14,10 @@ const OUT = path.resolve(__dirname, '../reports/procesos/neteo-lote');
 const TRAMA = path.resolve(__dirname, '../tests/resources/upload/TRAMA 1- Neteo.xlsx');
 const RESULTADOS = `${OUT}/resultados.json`;
 fs.mkdirSync(OUT, { recursive: true });
-const casos: Array<{ nro: string; poliza: string }> = JSON.parse(fs.readFileSync(`${__dirname}/casos-neteo.json`, 'utf8'))
-    .filter((c: { nro: string }) => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro));
+// Casos y pólizas desde la hoja "Neteo" de SCTR-General.xlsx (la emisión las copia ahí según la Grilla). Solo los "Generar …" con póliza.
+const casos = leerCasosProceso('Neteo')
+    .filter((c) => /^\s*generar/i.test(c.nombre) && c.poliza)
+    .filter((c) => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro));
 
 const hora = () => new Date().toTimeString().slice(0, 8);
 const log = (nro: string, m: string) => console.log(`[NETEO ${hora()}] ${nro}: ${m}`);

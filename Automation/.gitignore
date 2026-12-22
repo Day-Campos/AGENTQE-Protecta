@@ -17,6 +17,8 @@ node_modules/
 /reports/sctr/
 # Resultados, capturas y archivos de errores de los procesos SCTR (npm run sctr:*)
 /reports/procesos/
+# Respaldos del Excel antes de copiar números entre hojas (Cotización → Emisión → procesos)
+/reports/respaldos/
 # Logs de ejecución de consola
 /reports/logs/
 

@@ -28,6 +28,9 @@
     "sctr:neteo:validaciones": "playwright test -c explora/explora.config.ts neteo-validaciones",
     "sctr:renovacion": "playwright test -c explora/explora.config.ts renovacion-lote",
     "sctr:renovacion:validaciones": "playwright test -c explora/explora.config.ts renovacion-validaciones",
+    "sctr:asignar": "playwright test -c explora/explora.config.ts asignar-cotizaciones asignar-polizas",
+    "sctr:asignar-cotizaciones": "playwright test -c explora/explora.config.ts asignar-cotizaciones",
+    "sctr:asignar-polizas": "playwright test -c explora/explora.config.ts asignar-polizas",
     "sctr:validaciones": "run-s -c sctr:inclusion:validaciones sctr:exclusion:validaciones sctr:neteo:validaciones sctr:renovacion:validaciones",
     "sctr:procesos": "run-s -c sctr:inclusion sctr:inclusion:validaciones sctr:exclusion sctr:exclusion:validaciones sctr:neteo sctr:neteo:validaciones sctr:renovacion sctr:renovacion:validaciones"
   },

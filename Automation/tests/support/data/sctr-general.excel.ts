@@ -182,30 +182,6 @@ export function cotizacionesNaranjas(ruta = RUTA_SCTR_GENERAL): Set<string> {
     return new Set(leerCotizacionGeneral(ruta).filter((f) => f.nroCotizacionNaranja && f.nroCotizacion).map((f) => f.nroCotizacion));
 }
 
-/**
- * Copia a la hoja Emisión los números de las cotizaciones recién creadas (las naranjas no se copian). Cada número nuevo va a la
- * siguiente fila de Emisión con "Nro Cotizacion" vacío, en el orden del Excel (EX-001→CP-073 …); un número que ya está en Emisión no se repite.
- * Devuelve las filas escritas. Se llama tras ejecutar Cotización: relee el Excel, así incluye lo que acaba de escribirse.
- */
-export function propagarCotizacionesAEmision(nrosFilasCotizacion: number[], ruta = RUTA_SCTR_GENERAL): Array<{ emisionFila: number; nro: string; nroCotizacion: string }> {
-    const nuevas = cotizacionesParaEmision(leerCotizacionGeneral(ruta)).filter((o) => nrosFilasCotizacion.includes(o.filaExcel));
-    const destinos = leerEmisionGeneral(ruta);
-    const yaEstan = new Set(destinos.map((d) => d.nroCotizacion).filter(Boolean));
-    const libres = destinos.filter((d) => !d.nroCotizacion);
-    const columna = columnaDe(ruta, HOJA_EMISION, 'Nro Cotizacion');
-    const celdas: Array<{ fila: number; columna: number; valor: string }> = [];
-    const escritas: Array<{ emisionFila: number; nro: string; nroCotizacion: string }> = [];
-    for (const o of nuevas) {
-        if (yaEstan.has(o.nroCotizacion)) continue;
-        const destino = libres.shift();
-        if (!destino) break;
-        celdas.push({ fila: destino.filaExcel, columna, valor: o.nroCotizacion });
-        escritas.push({ emisionFila: destino.filaExcel, nro: destino.nro, nroCotizacion: o.nroCotizacion });
-    }
-    escribirCeldasXlsx(ruta, HOJA_EMISION, celdas);
-    return escritas;
-}
-
 /** Escribe los números de póliza obtenidos al emitir (columnas "Nro Poliza Salud" / "Nro Poliza Pension" de Emisión). */
 export function escribirPolizas(fila: number, polizas: { salud?: string; pension?: string }, ruta = RUTA_SCTR_GENERAL): void {
     const celdas: Array<{ fila: number; columna: number; valor: string }> = [];

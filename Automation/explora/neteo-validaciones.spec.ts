@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
+import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
 
 /**
  * Validaciones de Neteo SCTR (NET-025 a NET-031). Solo observa: nunca pulsa PROCESAR.
@@ -15,15 +16,17 @@ const TRAMA_ERRADA = path.resolve(__dirname, '../tests/resources/upload/TRAMA 1-
 const RESULTADOS = `${OUT}/resultados.json`;
 fs.mkdirSync(OUT, { recursive: true });
 
+// Pólizas desde la hoja "Neteo" de SCTR-General.xlsx (la emisión las copia ahí según la Grilla)
+const POLIZA = new Map(leerCasosProceso('Neteo').map((c) => [c.nro, c.poliza]));
 const CASOS: Array<{ nro: string; poliza: string; tipo: 'situacion' | 'trama' | 'desde' }> = [
-    { nro: 'NET-025', poliza: '5000007845', tipo: 'situacion' },
-    { nro: 'NET-026', poliza: '5000007850', tipo: 'trama' },
-    { nro: 'NET-027', poliza: '5000007850', tipo: 'desde' },
-    { nro: 'NET-028', poliza: '2000001268', tipo: 'desde' },
-    { nro: 'NET-029', poliza: '2000001272', tipo: 'desde' },
-    { nro: 'NET-030', poliza: '5000007860', tipo: 'desde' },
-    { nro: 'NET-031', poliza: '5000007865', tipo: 'desde' },
-].filter(c => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro)) as never;
+    { nro: 'NET-025', poliza: POLIZA.get('NET-025') ?? '', tipo: 'situacion' },
+    { nro: 'NET-026', poliza: POLIZA.get('NET-026') ?? '', tipo: 'trama' },
+    { nro: 'NET-027', poliza: POLIZA.get('NET-027') ?? '', tipo: 'desde' },
+    { nro: 'NET-028', poliza: POLIZA.get('NET-028') ?? '', tipo: 'desde' },
+    { nro: 'NET-029', poliza: POLIZA.get('NET-029') ?? '', tipo: 'desde' },
+    { nro: 'NET-030', poliza: POLIZA.get('NET-030') ?? '', tipo: 'desde' },
+    { nro: 'NET-031', poliza: POLIZA.get('NET-031') ?? '', tipo: 'desde' },
+].filter(c => c.poliza && (!process.env.CASOS || process.env.CASOS.split(',').includes(c.nro))) as never;
 
 const hora = () => new Date().toTimeString().slice(0, 8);
 const log = (nro: string, m: string) => console.log(`[VALIDACION-NET ${hora()}] ${nro}: ${m}`);
