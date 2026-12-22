@@ -1,7 +1,0 @@
-
-> aiqe-automation@1.0.0 test:sctr-general:emision
-> node scripts/run-sctr-general.js --emision
-
-
-Running 1 test using 1 worker
-

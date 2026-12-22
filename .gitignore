@@ -15,3 +15,6 @@ specs/*
 testcases/*
 !testcases/.gitkeep
 !testcases/SCTR-General.xlsx
+
+# Logs de ejecución sueltos en la raíz (se guardan en Automation/reports/logs/)
+/*.log

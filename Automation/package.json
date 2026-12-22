@@ -19,7 +19,17 @@
     "test:sctr-general:todos": "node scripts/run-sctr-general.js --todos",
     "test:sctr-general:emision": "node scripts/run-sctr-general.js --emision",
     "test:sctr-general:completo": "node scripts/run-sctr-general.js --completo",
-    "test:sctr": "bddgen --tags \"@SCTR-1 and @web and not @inactivo\" && playwright test --project=chromium --workers=1 --retries=0"
+    "test:sctr": "bddgen --tags \"@SCTR-1 and @web and not @inactivo\" && playwright test --project=chromium --workers=1 --retries=0",
+    "sctr:inclusion": "playwright test -c explora/explora.config.ts inclusion-lote",
+    "sctr:inclusion:validaciones": "playwright test -c explora/explora.config.ts inclusion-validaciones",
+    "sctr:exclusion": "playwright test -c explora/explora.config.ts exclusion-lote",
+    "sctr:exclusion:validaciones": "playwright test -c explora/explora.config.ts exclusion-validaciones",
+    "sctr:neteo": "playwright test -c explora/explora.config.ts neteo-lote",
+    "sctr:neteo:validaciones": "playwright test -c explora/explora.config.ts neteo-validaciones",
+    "sctr:renovacion": "playwright test -c explora/explora.config.ts renovacion-lote",
+    "sctr:renovacion:validaciones": "playwright test -c explora/explora.config.ts renovacion-validaciones",
+    "sctr:validaciones": "run-s -c sctr:inclusion:validaciones sctr:exclusion:validaciones sctr:neteo:validaciones sctr:renovacion:validaciones",
+    "sctr:procesos": "run-s -c sctr:inclusion sctr:inclusion:validaciones sctr:exclusion sctr:exclusion:validaciones sctr:neteo sctr:neteo:validaciones sctr:renovacion sctr:renovacion:validaciones"
   },
   "keywords": [],
   "author": "",

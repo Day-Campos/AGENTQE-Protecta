@@ -3,7 +3,7 @@
 # Usuario por fila (SCTR_USER_<USUARIO> en .env.qa), Genera Cotizacion = NO para casos de validación (nunca pulsa "Generar")
 # y escribe "Nro Cotizacion" en el Excel. Crea cotizaciones reales: solo corre con `npm run test:sctr-general`.
 # Filtros opcionales: SCTR_GENERAL_NROS, SCTR_GENERAL_USUARIO, SCTR_GENERAL_REEJECUTAR=1.
-@sctr-general @SCTR-GENERAL @web @retries:0 @timeout:3600000 @mode:default
+@sctr-general @SCTR-GENERAL @web @retries:0 @timeout:10800000 @mode:default
 Característica: SCTR General - Cotización desde Excel
   Como QA
   Quiero ejecutar todos los casos del Excel SCTR-General con sus usuarios

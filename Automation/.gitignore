@@ -15,6 +15,10 @@ node_modules/
 /reports/evidence/
 # Registro local de cotizaciones SCTR creadas en el ambiente
 /reports/sctr/
+# Resultados, capturas y archivos de errores de los procesos SCTR (npm run sctr:*)
+/reports/procesos/
+# Logs de ejecución de consola
+/reports/logs/
 
 # playwright-bdd generated specs
 /.features-gen/

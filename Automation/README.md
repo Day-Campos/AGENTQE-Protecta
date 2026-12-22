@@ -46,6 +46,72 @@ ENV=qa npx bddgen --tags "@TC-SCTR-1-014" && ENV=qa npx playwright test --projec
 - Cada escenario genera su Excel con la estructura de `docs/SCTR-General.xlsx` (hoja `Cotización`, encabezado en la fila 4) en `test-results/` y lo adjunta al reporte junto con el reporte de ejecución (JSON), las evidencias por hito y la captura del punto de fallo.
 - Los números creados se acumulan en `reports/sctr/cotizaciones-creadas.csv` (no se versiona).
 
+## SCTR General: cotización y emisión
+Usa el Excel `testcases/SCTR-General.xlsx` (otra ruta: variable `SCTR_GENERAL_XLSX`). **Crea cotizaciones y pólizas reales** en QA.
+```bash
+cd Automation
+npm run test:sctr-general                    # hoja Cotización
+npm run test:sctr-general:todos              # Cotización, reejecutando las filas que ya tienen número (sobrescribe)
+npm run test:sctr-general:emision            # hoja Emisión (usa los Nro Cotizacion ya copiados)
+npm run test:sctr-general:completo           # Cotización y luego Emisión
+```
+Filtros (variables de entorno): `SCTR_GENERAL_NROS="CP-050,CP-080"` (solo esas filas), `SCTR_GENERAL_USUARIO="Comercial EPS"`, `SCTR_GENERAL_REEJECUTAR=1`, `SCTR_EMISION_REEJECUTAR=1` (emite filas que ya tienen póliza), `SCTR_EMISION_TRAMA=<ruta>` (por defecto `tests/resources/upload/TRAMA 1.xlsx`).
+
+## SCTR: Inclusión, Exclusión, Neteo y Renovación
+Scripts en `explora/` (configuración propia `explora/explora.config.ts`: 1 worker, navegador visible). Toman las pólizas de `explora/casos-<proceso>.json` (copiadas de las pestañas del Excel) y entran con el usuario **Comercial** (`SCTR_USER_COMERCIAL` / `SCTR_PASS_COMERCIAL`).
+
+| Proceso | Casos funcionales (procesan de verdad) | Validaciones (no pulsan PROCESAR) | Trama |
+|---|---|---|---|
+| Inclusión | `npm run sctr:inclusion` (INC-001..024) | `npm run sctr:inclusion:validaciones` (INC-025..031) | `TRAMA 3 - Incluir.xlsx` |
+| Exclusión | `npm run sctr:exclusion` (EXC-001..024) | `npm run sctr:exclusion:validaciones` (EXC-025..031) | `TRAMA 1 - Excluir.xlsx` |
+| Neteo | `npm run sctr:neteo` (NET-001..024) | `npm run sctr:neteo:validaciones` (NET-025..031) | `TRAMA 1- Neteo.xlsx` |
+| Renovación | `npm run sctr:renovacion` (REN-004..039) | `npm run sctr:renovacion:validaciones` (REN-001..003, REN-040) | `TRAMA 1.xlsx` |
+
+Todos los procesos en orden (Inclusión → Exclusión → Neteo → Renovación, cada uno con sus validaciones; si uno falla sigue con el siguiente):
+```bash
+npm run sctr:procesos
+npm run sctr:validaciones                    # solo las validaciones de los 4 procesos
+```
+Solo algunos casos, con la variable `CASOS`:
+```powershell
+# PowerShell (Windows)
+$env:CASOS="INC-001,INC-022"; npm run sctr:inclusion
+Remove-Item Env:CASOS                        # quitarla después: si no, sigue filtrando en esa consola
+```
+```bash
+# Git Bash / Mac / Linux
+CASOS="INC-001,INC-022" npm run sctr:inclusion
+```
+- **Los casos funcionales hacen transacciones reales**: repetirlos genera otra inclusión, exclusión, neteo o renovación sobre la misma póliza (la renovación renueva el periodo siguiente). Las validaciones se pueden repetir sin efecto.
+- Pago: **Crédito** cuando lo pide (Inclusión y Renovación). Renovación responde **No** a "¿Desea generar renovación con modificación de datos?" y elige la oficina de producción **LIMA** (otra: variable `OFICINA`).
+- Reglas automáticas: si la página se queda cargando más de 60 s se actualiza; "Hubo un error con el servidor" o pantalla parada tras Generar → se pulsa PROCESAR de nuevo (máx. 3); "Código de proceso ya fue ejecutado" = la transacción ya se hizo (Éxito sin número de constancia); "movimientos pendientes de concluir" o trama con errores → se guarda el error y sigue con el siguiente caso.
+- Resultados: en consola y en `reports/procesos/<proceso>-lote|validaciones/` (`resultados.json`, capturas y archivo de errores descargado). Las constancias **no** se escriben solas en el Excel.
+- Tramas con datos errados para las validaciones: `TRAMA 3 - Errada.xlsx`, `TRAMA 1 - Excluir Errada.xlsx`, `TRAMA 1- Neteo Errada.xlsx` (en `tests/resources/upload/`).
+
+## Ejecutar desde otra PC
+1. **Instalar**: [Node.js LTS](https://nodejs.org/es/download) (20 o superior; se probó con 26) y [Git](https://git-scm.com/downloads). Verifica con `node --version` y `npm --version`.
+2. **Traer el proyecto** completo (clonar el repositorio o copiar la carpeta). Deben estar:
+   - `Automation/` con `explora/` (scripts y `casos-*.json`) y `tests/resources/upload/` (las tramas).
+   - `testcases/SCTR-General.xlsx` (Excel de casos; cotización y emisión lo leen y escriben).
+   - `pdf-report-kit/` (reporter de `playwright.config.ts`, para cotización y emisión).
+   Si `explora/` y las tramas aún no están en el repositorio, súbelos (commit) o cópialos a mano.
+3. **Instalar dependencias y navegador** (dentro de `Automation/`):
+   ```bash
+   cd Automation
+   npm install
+   npx playwright install chromium
+   ```
+4. **Credenciales**: copia `.env.example` como `.env.qa` y completa `BASE_URL` (URL de la plataforma en QA), `SCTR_USER_COMERCIAL` / `SCTR_PASS_COMERCIAL` y los demás usuarios que uses. `.env.qa` no se versiona: pásalo por un canal seguro, nunca por chat ni correo sin cifrar.
+5. **Red**: la PC debe llegar a la plataforma de QA (VPN de la empresa si hace falta). Prueba abriendo `BASE_URL` en el navegador.
+6. **Verificar** sin ejecutar nada:
+   ```bash
+   npx tsc --noEmit                                           # sin errores
+   npx playwright test -c explora/explora.config.ts --list   # debe listar 8 tests
+   ```
+7. **Ejecutar** primero algo que no procese, por ejemplo `npm run sctr:renovacion:validaciones`.
+
+Notas: los comandos se ejecutan siempre desde `Automation/`. En Windows funcionan en PowerShell y en Git Bash (cambia solo la forma de poner variables, ver arriba). El navegador se abre visible a propósito: no lo cierres ni lo uses mientras corre.
+
 ## Modo mock (sin URL de la app)
 Lo usa `qa-automation` cuando aún no hay ambiente. El mock vive en `.mock/<ID>/` (no se versiona) y se borra cuando el QA confirma.
 Ejecútalo en la **terminal** (no en el chat), **siempre desde la carpeta `Automation`**:
