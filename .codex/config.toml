@@ -1,0 +1,5 @@
+# GENERADO por tools/sync_agents.py - no editar a mano
+# MCP de Playwright (equivalente a .mcp.json) para qa-automation y qa-healer.
+[mcp_servers.playwright-test]
+command = "sh"
+args = ["-c", "cd \"${AUTOMATION_REPO:-Automation}\" && npx playwright run-test-mcp-server"]

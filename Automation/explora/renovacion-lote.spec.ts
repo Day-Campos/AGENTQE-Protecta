@@ -5,7 +5,8 @@ import { leerXlsx } from '../tests/support/data/xlsx.reader';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
 import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
-import { ConsolaEjecucion } from '../tests/support/consola';
+import { ConsolaEjecucion, casosPendientes } from '../tests/support/consola';
+import { adjuntarReporteProceso } from '../tests/support/reporte-proceso';
 
 /**
  * Renovación SCTR en lote (pago a Crédito si lo pide): pestaña RENOVAR y trama TRAMA 1.
@@ -162,7 +163,7 @@ async function cargarYValidarTrama(page: Page, nro: string) {
     await page.getByRole('button', { name: /^\s*validar\s*$/i }).click();
     await ventana(page).waitFor({ state: 'visible', timeout: 120_000 }).catch(() => undefined);
     const t = await textoVentana(page);
-    if (/valid[oó] correctamente/i.test(t)) { await pulsar(page, /^\s*(ok|aceptar)\s*$/i); await sinCarga(page); return 1; }
+    if (/valid[oó] correctamente/i.test(t)) { await page.screenshot({ path: `${OUT}/${nro}-trama-validada.png` }).catch(() => undefined); await pulsar(page, /^\s*(ok|aceptar)\s*$/i); await sinCarga(page); return 1; }
     // Error en la trama: se guarda el mensaje, una captura y el archivo de errores, y se sigue con el siguiente caso
     await page.screenshot({ path: `${OUT}/${nro}-error-trama.png`, fullPage: true }).catch(() => undefined);
     let archivo = '';
@@ -256,59 +257,65 @@ async function procesar(page: Page, nro: string): Promise<string> {
     throw new Error('No apareció el mensaje "Se ha realizado la inclusión con constancia"');
 }
 
-test('Renovación SCTR en lote (Crédito)', async ({ page }) => {
+test('Renovación SCTR en lote (Crédito)', async ({ page }, testInfo) => {
     test.setTimeout(4 * 60 * 60_000);
     consola.iniciar();
     const resultados: Record<string, unknown> = fs.existsSync(RESULTADOS) ? JSON.parse(fs.readFileSync(RESULTADOS, 'utf8')) : {};
-    await login(page);
-    // Avisos que pueden salir en cualquier momento (incluso tarde): Estado de Cuenta → Cancelar; modificación de datos → No
-    await page.addLocatorHandler(page.locator('.swal2-popup, [role=dialog]').filter({ visible: true }).filter({ hasText: /estado de cuenta/i }), async v => {
-        await v.getByRole('button', { name: /^\s*cancelar\s*$/i }).click({ timeout: 5_000 }).catch(() => undefined);
-    }, { noWaitAfter: true });
-    await page.addLocatorHandler(page.locator('.swal2-popup, [role=dialog]').filter({ visible: true }).filter({ hasText: /modificaci[oó]n de datos/i }), async v => {
-        await v.getByRole('button', { name: /^\s*no\s*$/i }).click({ timeout: 5_000 }).catch(() => undefined);
-    }, { noWaitAfter: true });
-    for (const c of casos) {
-        const t0 = Date.now();
-        consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
-        (globalThis as { nroActual?: string }).nroActual = c.nro;
-        let res: Record<string, unknown> = {};
-        for (let intento = 1; intento <= 2; intento++) {
-            try {
-                await abrirInclusion(page, c.poliza);
-                await elegirOficina(page, c.nro);
-                if (process.env.SOLO_OFICINAS) {
-                    const celda = page.getByText(/seleccionar oficina/i).first();
-                    const html = await celda.evaluate(e => (e.closest('td') ?? e.parentElement!.parentElement!).outerHTML).catch(() => '');
-                    console.log('HTML-OFICINA', html.slice(0, 1500));
-                    const ng = page.locator('ng-select[placeholder="Seleccionar Oficina"]').first();
-                    await ng.locator('.ng-select-container').click().catch(() => undefined);
-                    await page.waitForTimeout(1_500);
-                    const opciones = await page.locator('ng-dropdown-panel .ng-option').allInnerTexts();
-                    console.log('OPCIONES-OFICINA', JSON.stringify(opciones.map(o => o.trim()).filter(Boolean)));
-                    const sel = await page.locator('select').evaluateAll(ss => ss.map(s => ({ name: s.getAttribute('name'), fc: s.getAttribute('formcontrolname'), ops: [...(s as HTMLSelectElement).options].map(o => o.text.trim()) })));
-                    console.log('SELECTS', JSON.stringify(sel).slice(0, 3000));
-                    await page.screenshot({ path: `${OUT}/${c.nro}-oficinas.png`, fullPage: true });
-                    return;
+    const pendientes = casosPendientes(casos, resultados, consola);
+    try {
+        await login(page);
+        // Avisos que pueden salir en cualquier momento (incluso tarde): Estado de Cuenta → Cancelar; modificación de datos → No
+        await page.addLocatorHandler(page.locator('.swal2-popup, [role=dialog]').filter({ visible: true }).filter({ hasText: /estado de cuenta/i }), async v => {
+            await v.getByRole('button', { name: /^\s*cancelar\s*$/i }).click({ timeout: 5_000 }).catch(() => undefined);
+        }, { noWaitAfter: true });
+        await page.addLocatorHandler(page.locator('.swal2-popup, [role=dialog]').filter({ visible: true }).filter({ hasText: /modificaci[oó]n de datos/i }), async v => {
+            await v.getByRole('button', { name: /^\s*no\s*$/i }).click({ timeout: 5_000 }).catch(() => undefined);
+        }, { noWaitAfter: true });
+        for (const c of pendientes) {
+            const t0 = Date.now();
+            consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
+            (globalThis as { nroActual?: string }).nroActual = c.nro;
+            let res: Record<string, unknown> = {};
+            for (let intento = 1; intento <= 2; intento++) {
+                try {
+                    await abrirInclusion(page, c.poliza);
+                    await elegirOficina(page, c.nro);
+                    if (process.env.SOLO_OFICINAS) {
+                        const celda = page.getByText(/seleccionar oficina/i).first();
+                        const html = await celda.evaluate(e => (e.closest('td') ?? e.parentElement!.parentElement!).outerHTML).catch(() => '');
+                        console.log('HTML-OFICINA', html.slice(0, 1500));
+                        const ng = page.locator('ng-select[placeholder="Seleccionar Oficina"]').first();
+                        await ng.locator('.ng-select-container').click().catch(() => undefined);
+                        await page.waitForTimeout(1_500);
+                        const opciones = await page.locator('ng-dropdown-panel .ng-option').allInnerTexts();
+                        console.log('OPCIONES-OFICINA', JSON.stringify(opciones.map(o => o.trim()).filter(Boolean)));
+                        const sel = await page.locator('select').evaluateAll(ss => ss.map(s => ({ name: s.getAttribute('name'), fc: s.getAttribute('formcontrolname'), ops: [...(s as HTMLSelectElement).options].map(o => o.text.trim()) })));
+                        console.log('SELECTS', JSON.stringify(sel).slice(0, 3000));
+                        await page.screenshot({ path: `${OUT}/${c.nro}-oficinas.png`, fullPage: true });
+                        return;
+                    }
+                    const iv = await cargarYValidarTrama(page, c.nro);
+                    const constancia = await procesar(page, c.nro);
+                    res = { resultado: 'Éxito', constancia, poliza: c.poliza, intentosTrama: iv };
+                    break;
+                } catch (e) {
+                    const msg = (e as Error).message.split('\n')[0];
+                    res = { resultado: 'Fallo', detalle: msg, poliza: c.poliza };
+                    await page.screenshot({ path: `${OUT}/${c.nro}-fallo-${intento}.png`, fullPage: true }).catch(() => undefined);
+                    // La trama que no valida no se reintenta otra vez (ya se recargó 5 veces); un error de pantalla sí
+                    if (/no valid[oó]|La aplicación respondió/.test(msg) || intento === 2) break;
+                    log(c.nro, `fallo (${msg.slice(0, 120)}); se reintenta el caso`);
+                    await pulsar(page, /^\s*(ok|aceptar|cerrar|cancelar)\s*$/i);
                 }
-                const iv = await cargarYValidarTrama(page, c.nro);
-                const constancia = await procesar(page, c.nro);
-                res = { resultado: 'Éxito', constancia, poliza: c.poliza, intentosTrama: iv };
-                break;
-            } catch (e) {
-                const msg = (e as Error).message.split('\n')[0];
-                res = { resultado: 'Fallo', detalle: msg, poliza: c.poliza };
-                await page.screenshot({ path: `${OUT}/${c.nro}-fallo-${intento}.png`, fullPage: true }).catch(() => undefined);
-                // La trama que no valida no se reintenta otra vez (ya se recargó 5 veces); un error de pantalla sí
-                if (/no valid[oó]|La aplicación respondió/.test(msg) || intento === 2) break;
-                log(c.nro, `fallo (${msg.slice(0, 120)}); se reintenta el caso`);
-                await pulsar(page, /^\s*(ok|aceptar|cerrar|cancelar)\s*$/i);
             }
+            resultados[c.nro] = { ...res, segundos: Math.round((Date.now() - t0) / 1000), hora: hora(), inicio: new Date(t0).toISOString(), fin: new Date().toISOString() };
+            fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
+            consola.caso(c.nro, res.resultado === 'Éxito' ? 'PASS' : 'FAIL', Date.now() - t0,
+                res.constancia ? `constancia ${res.constancia}` : String(res.detalle ?? (res.resultado === 'Éxito' ? 'sin constancia' : '')));
         }
-        resultados[c.nro] = { ...res, segundos: Math.round((Date.now() - t0) / 1000), hora: hora() };
-        fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
-        consola.caso(c.nro, res.resultado === 'Éxito' ? 'PASS' : 'FAIL', Date.now() - t0,
-            res.constancia ? `constancia ${res.constancia}` : String(res.detalle ?? (res.resultado === 'Éxito' ? 'sin constancia' : '')));
+    } finally {
+        // Reporte HTML/PDF del proceso (lote + validaciones), una fila por caso con sus capturas (también si la ejecución se corta)
+        await adjuntarReporteProceso(testInfo, 'renovacion');
+        consola.total();
     }
-    consola.total();
 });

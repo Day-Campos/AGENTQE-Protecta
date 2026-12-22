@@ -84,6 +84,10 @@ npm run sctr:validaciones                    # solo las validaciones de los 4 pr
 ```
 **Consola**: en Emisión y en los 4 procesos sale una línea por caso con su duración, pintada según el resultado: **verde PASS** (emitió o procesó), **rojo FAIL** (falló) y **amarillo VALIDACIÓN** (casos de validación o filas de Emisión con "Genera Emision" NO). Al final sale el conteo y el **tiempo total** de la ejecución. Para ver además el paso a paso (avisos de la app, reintentos, recargas) usa `SCTR_DETALLE=1` (PowerShell: `$env:SCTR_DETALLE="1"`; bash: `SCTR_DETALLE=1 npm run …`). El detalle completo queda igual en `reports/procesos/` y en el reporte.
 
+**Reanudar**: al reejecutar un proceso en lote solo corren los casos pendientes o fallidos; los que ya tienen Éxito para la misma póliza en `reports/procesos/<proceso>-lote/resultados.json` se omiten (si la póliza cambió por una nueva emisión, el caso sí corre). Para repetir todos: `SCTR_REEJECUTAR=1` (PowerShell: `$env:SCTR_REEJECUTAR="1"`).
+
+**Reporte con capturas**: cada proceso tiene un único reporte HTML/PDF con todos sus casos (los "Generar …" y las validaciones), una fila por caso con su resultado (constancia o error) y sus capturas: `reports/procesos/<proceso>-reporte/playwright-report.html` y `.pdf`. Se genera solo al terminar `sctr:<proceso>` o `sctr:<proceso>:validaciones` (también si la ejecución se corta), a partir de los `resultados.json` y capturas guardados. Para regenerarlo sin ejecutar nada en la aplicación: `npm run sctr:reporte:inclusion` (o `:exclusion`, `:neteo`, `:renovacion`).
+
 Solo algunos casos, con la variable `CASOS`:
 ```powershell
 # PowerShell (Windows)

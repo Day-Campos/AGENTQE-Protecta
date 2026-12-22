@@ -32,7 +32,11 @@
     "sctr:asignar-cotizaciones": "playwright test -c explora/explora.config.ts asignar-cotizaciones",
     "sctr:asignar-polizas": "playwright test -c explora/explora.config.ts asignar-polizas",
     "sctr:validaciones": "run-s -c sctr:inclusion:validaciones sctr:exclusion:validaciones sctr:neteo:validaciones sctr:renovacion:validaciones",
-    "sctr:procesos": "run-s -c sctr:inclusion sctr:inclusion:validaciones sctr:exclusion sctr:exclusion:validaciones sctr:neteo sctr:neteo:validaciones sctr:renovacion sctr:renovacion:validaciones"
+    "sctr:procesos": "run-s -c sctr:inclusion sctr:inclusion:validaciones sctr:exclusion sctr:exclusion:validaciones sctr:neteo sctr:neteo:validaciones sctr:renovacion sctr:renovacion:validaciones",
+    "sctr:reporte:inclusion": "playwright test -c explora/explora.config.ts reporte-proceso --grep inclusion",
+    "sctr:reporte:exclusion": "playwright test -c explora/explora.config.ts reporte-proceso --grep exclusion",
+    "sctr:reporte:neteo": "playwright test -c explora/explora.config.ts reporte-proceso --grep neteo",
+    "sctr:reporte:renovacion": "playwright test -c explora/explora.config.ts reporte-proceso --grep renovacion"
   },
   "keywords": [],
   "author": "",

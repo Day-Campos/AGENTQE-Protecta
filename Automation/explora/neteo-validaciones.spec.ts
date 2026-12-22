@@ -5,6 +5,7 @@ import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
 import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
 import { ConsolaEjecucion } from '../tests/support/consola';
+import { adjuntarReporteProceso } from '../tests/support/reporte-proceso';
 
 /**
  * Validaciones de Neteo SCTR (NET-025 a NET-031). Solo observa: nunca pulsa PROCESAR.
@@ -194,29 +195,34 @@ async function probarTramaErrada(page: Page, nro: string) {
     return { mensajeCarga: tCarga, mensajeValidacion: t, archivoErrores: archivo };
 }
 
-test('Validaciones de Neteo SCTR (sin procesar)', async ({ page }) => {
+test('Validaciones de Neteo SCTR (sin procesar)', async ({ page }, testInfo) => {
     test.setTimeout(90 * 60_000);
     consola.iniciar();
     const resultados: Record<string, unknown> = fs.existsSync(RESULTADOS) ? JSON.parse(fs.readFileSync(RESULTADOS, 'utf8')) : {};
-    await login(page);
-    for (const c of CASOS) {
-        const t0 = Date.now();
-        consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
-        const mensajes: string[] = [];
-        let res: Record<string, unknown> = {};
-        try {
-            const enFormulario = await abrirInclusion(page, c.nro, c.poliza, mensajes);
-            res = { enFormulario, url: page.url() };
-            if (enFormulario && c.tipo === 'trama') res.trama = await probarTramaErrada(page, c.nro);
-            if (enFormulario && c.tipo !== 'situacion') res.desde = await revisarDesde(page, c.nro);
-            if (enFormulario && c.tipo === 'situacion') await page.screenshot({ path: `${OUT}/${c.nro}-formulario.png`, fullPage: true });
-        } catch (e) {
-            res.error = (e as Error).message.split('\n')[0];
-            await page.screenshot({ path: `${OUT}/${c.nro}-fallo.png`, fullPage: true }).catch(() => undefined);
+    try {
+        await login(page);
+        for (const c of CASOS) {
+            const t0 = Date.now();
+            consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
+            const mensajes: string[] = [];
+            let res: Record<string, unknown> = {};
+            try {
+                const enFormulario = await abrirInclusion(page, c.nro, c.poliza, mensajes);
+                res = { enFormulario, url: page.url() };
+                if (enFormulario && c.tipo === 'trama') res.trama = await probarTramaErrada(page, c.nro);
+                if (enFormulario && c.tipo !== 'situacion') res.desde = await revisarDesde(page, c.nro);
+                if (enFormulario && c.tipo === 'situacion') await page.screenshot({ path: `${OUT}/${c.nro}-formulario.png`, fullPage: true });
+            } catch (e) {
+                res.error = (e as Error).message.split('\n')[0];
+                await page.screenshot({ path: `${OUT}/${c.nro}-fallo.png`, fullPage: true }).catch(() => undefined);
+            }
+            resultados[c.nro] = { poliza: c.poliza, mensajes, ...res, segundos: Math.round((Date.now() - t0) / 1000), inicio: new Date(t0).toISOString(), fin: new Date().toISOString() };
+            fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
+            consola.caso(c.nro, res.error ? 'FAIL' : 'VALIDACION', Date.now() - t0, res.error ? String(res.error) : `póliza ${c.poliza}`);
         }
-        resultados[c.nro] = { poliza: c.poliza, mensajes, ...res, segundos: Math.round((Date.now() - t0) / 1000) };
-        fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
-        consola.caso(c.nro, res.error ? 'FAIL' : 'VALIDACION', Date.now() - t0, res.error ? String(res.error) : `póliza ${c.poliza}`);
+    } finally {
+        // Reporte HTML/PDF del proceso (lote + validaciones), una fila por caso con sus capturas
+        await adjuntarReporteProceso(testInfo, 'neteo');
+        consola.total();
     }
-    consola.total();
 });

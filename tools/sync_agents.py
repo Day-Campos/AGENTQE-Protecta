@@ -2,12 +2,13 @@
 """Sincroniza los agentes de `agents/` y el contexto de `context/` hacia los clientes de IA.
 
   python3 tools/sync_agents.py              # todos los destinos
-  python3 tools/sync_agents.py --target copilot|claude
+  python3 tools/sync_agents.py --target copilot|claude|codex
 
 Destinos (GENERADOS, no editar a mano):
   copilot -> .github/agents/*.agent.md, .github/instructions/*.instructions.md,
              .github/prompts/*.prompt.md, .github/copilot-instructions.md
   claude  -> .claude/agents/*.md, .claude/skills/*/SKILL.md, CLAUDE.md
+  codex   -> AGENTS.md, .agents/skills/*/SKILL.md (skills y agentes), .codex/config.toml (MCP)
 
 Fuente: skills/*/SKILL.md (Copilot las usa vía prompts), agents/*.md (frontmatter: name, description, tools) y context/*.md (frontmatter: load: always|manual).
 """
@@ -129,9 +130,38 @@ def claude():
     write(ROOT / "CLAUDE.md", f"{MARK}\n# AIQE\n\n{GUIDE}- Agentes en `.claude/agents/`.\n")
 
 
+def codex():
+    """Codex lee AGENTS.md (instrucciones) y .agents/skills/*/SKILL.md (skills).
+    Cada agente se publica como skill: se invoca con `$<agente>` o pidiendo el rol."""
+    sk = ROOT / ".agents" / "skills"
+    for name, text in skills():
+        fm, body = split_fm(text)
+        write(sk / name / "SKILL.md", f"---\nname: {name}\ndescription: {fm['description']}\n---\n{MARK}\n{body}")
+    roles = []
+    for fm, body in agents():
+        write(sk / fm["name"] / "SKILL.md",
+              f"---\nname: {fm['name']}\ndescription: {fm['description']}\n---\n{MARK}\n{body}")
+        roles.append(f"- `${fm['name']}`: {fm['description']}")
+    ctx = ", ".join(f"`context/{f.name}`" for f, _ in always_context())
+    tasks = "\n".join(f"- **{n}**: {desc}. Instrucción: {p.replace('${input:', '<').replace('}', '>')}"
+                      + (f" (rol `${a}`)" if a else "") for n, (a, desc, p) in PROMPTS.items())
+    write(ROOT / "AGENTS.md",
+          f"{MARK}\n# AIQE\n\n{GUIDE}- Lee siempre: {ctx}.\n"
+          f"- En Windows, si `python3` no existe, usa `python` o `py -3` con los mismos argumentos.\n\n"
+          f"## Roles (skills en `.agents/skills/`)\n\nCada etapa del flujo es un rol. Al ejecutar una etapa, "
+          f"carga la skill del rol y sigue sus instrucciones; detente en cada compuerta de aprobación humana.\n\n"
+          + "\n".join(roles) + f"\n\n## Tareas frecuentes\n\n{tasks}\n")
+    write(ROOT / ".codex" / "config.toml",
+          f"# GENERADO por tools/sync_agents.py - no editar a mano\n"
+          f"# MCP de Playwright (equivalente a .mcp.json) para qa-automation y qa-healer.\n"
+          f"[mcp_servers.playwright-test]\ncommand = \"sh\"\n"
+          f"args = [\"-c\", \"cd \\\"${{AUTOMATION_REPO:-Automation}}\\\" && npx playwright run-test-mcp-server\"]\n")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--target", choices=["copilot", "claude"])
+    ap.add_argument("--target", choices=["copilot", "claude", "codex"])
     t = ap.parse_args().target
     if t in (None, "copilot"): copilot()
     if t in (None, "claude"): claude()
+    if t in (None, "codex"): codex()

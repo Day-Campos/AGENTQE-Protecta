@@ -4,7 +4,8 @@ import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
 import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
-import { ConsolaEjecucion } from '../tests/support/consola';
+import { ConsolaEjecucion, casosPendientes } from '../tests/support/consola';
+import { adjuntarReporteProceso } from '../tests/support/reporte-proceso';
 
 /**
  * Inclusión SCTR en lote (pago a Crédito para todos):
@@ -109,7 +110,7 @@ async function cargarYValidarTrama(page: Page, nro: string) {
         await page.getByRole('button', { name: /^\s*validar\s*$/i }).click();
         await ventana(page).waitFor({ state: 'visible', timeout: 120_000 }).catch(() => undefined);
         const t = await textoVentana(page);
-        if (/valid[oó] correctamente/i.test(t)) { await pulsar(page, /^\s*(ok|aceptar)\s*$/i); await sinCarga(page); return intento; }
+        if (/valid[oó] correctamente/i.test(t)) { await page.screenshot({ path: `${OUT}/${nro}-trama-validada.png` }).catch(() => undefined); await pulsar(page, /^\s*(ok|aceptar)\s*$/i); await sinCarga(page); return intento; }
         log(nro, `validación intento ${intento} sin éxito: ${t.slice(0, 120)}; se actualiza la página y se ingresa de nuevo`);
         // No se descarga el archivo de errores: se cierra la ventana y se recarga
         await page.keyboard.press('Escape').catch(() => undefined);
@@ -187,36 +188,42 @@ async function procesar(page: Page, nro: string): Promise<string> {
     throw new Error('No apareció el mensaje "Se ha realizado la inclusión con constancia"');
 }
 
-test('Inclusión SCTR en lote (Crédito)', async ({ page }) => {
+test('Inclusión SCTR en lote (Crédito)', async ({ page }, testInfo) => {
     test.setTimeout(4 * 60 * 60_000);
     consola.iniciar();
     const resultados: Record<string, unknown> = fs.existsSync(RESULTADOS) ? JSON.parse(fs.readFileSync(RESULTADOS, 'utf8')) : {};
-    await login(page);
-    for (const c of casos) {
-        const t0 = Date.now();
-        consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
-        let res: Record<string, unknown> = {};
-        for (let intento = 1; intento <= 2; intento++) {
-            try {
-                await abrirInclusion(page, c.poliza);
-                const iv = await cargarYValidarTrama(page, c.nro);
-                const constancia = await procesar(page, c.nro);
-                res = { resultado: 'Éxito', constancia, poliza: c.poliza, intentosTrama: iv };
-                break;
-            } catch (e) {
-                const msg = (e as Error).message.split('\n')[0];
-                res = { resultado: 'Fallo', detalle: msg, poliza: c.poliza };
-                await page.screenshot({ path: `${OUT}/${c.nro}-fallo-${intento}.png`, fullPage: true }).catch(() => undefined);
-                // La trama que no valida no se reintenta otra vez (ya se recargó 5 veces); un error de pantalla sí
-                if (/no valid[oó]|La aplicación respondió/.test(msg) || intento === 2) break;
-                log(c.nro, `fallo (${msg.slice(0, 120)}); se reintenta el caso`);
-                await pulsar(page, /^\s*(ok|aceptar|cerrar|cancelar)\s*$/i);
+    const pendientes = casosPendientes(casos, resultados, consola);
+    try {
+        await login(page);
+        for (const c of pendientes) {
+            const t0 = Date.now();
+            consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
+            let res: Record<string, unknown> = {};
+            for (let intento = 1; intento <= 2; intento++) {
+                try {
+                    await abrirInclusion(page, c.poliza);
+                    const iv = await cargarYValidarTrama(page, c.nro);
+                    const constancia = await procesar(page, c.nro);
+                    res = { resultado: 'Éxito', constancia, poliza: c.poliza, intentosTrama: iv };
+                    break;
+                } catch (e) {
+                    const msg = (e as Error).message.split('\n')[0];
+                    res = { resultado: 'Fallo', detalle: msg, poliza: c.poliza };
+                    await page.screenshot({ path: `${OUT}/${c.nro}-fallo-${intento}.png`, fullPage: true }).catch(() => undefined);
+                    // La trama que no valida no se reintenta otra vez (ya se recargó 5 veces); un error de pantalla sí
+                    if (/no valid[oó]|La aplicación respondió/.test(msg) || intento === 2) break;
+                    log(c.nro, `fallo (${msg.slice(0, 120)}); se reintenta el caso`);
+                    await pulsar(page, /^\s*(ok|aceptar|cerrar|cancelar)\s*$/i);
+                }
             }
+            resultados[c.nro] = { ...res, segundos: Math.round((Date.now() - t0) / 1000), hora: hora(), inicio: new Date(t0).toISOString(), fin: new Date().toISOString() };
+            fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
+            consola.caso(c.nro, res.resultado === 'Éxito' ? 'PASS' : 'FAIL', Date.now() - t0,
+                res.constancia ? `constancia ${res.constancia}` : String(res.detalle ?? (res.resultado === 'Éxito' ? 'sin constancia' : '')));
         }
-        resultados[c.nro] = { ...res, segundos: Math.round((Date.now() - t0) / 1000), hora: hora() };
-        fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
-        consola.caso(c.nro, res.resultado === 'Éxito' ? 'PASS' : 'FAIL', Date.now() - t0,
-            res.constancia ? `constancia ${res.constancia}` : String(res.detalle ?? (res.resultado === 'Éxito' ? 'sin constancia' : '')));
+    } finally {
+        // Reporte HTML/PDF del proceso (lote + validaciones), una fila por caso con sus capturas (también si la ejecución se corta)
+        await adjuntarReporteProceso(testInfo, 'inclusion');
+        consola.total();
     }
-    consola.total();
 });

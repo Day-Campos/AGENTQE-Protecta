@@ -72,3 +72,23 @@ export class ConsolaEjecucion {
         ].join(''));
     }
 }
+
+/**
+ * Reanudación: un caso que ya terminó en Éxito para la MISMA póliza (según resultados.json) no se vuelve a ejecutar,
+ * así al reejecutar solo corren los pendientes y los fallidos. Si la póliza cambió (nueva emisión), el caso sí corre.
+ * Para forzar todos: SCTR_REEJECUTAR=1.
+ */
+export function casosPendientes<T extends { nro: string; poliza: string }>(
+    casos: T[], resultados: Record<string, unknown>, consola: ConsolaEjecucion,
+): T[] {
+    if (process.env.SCTR_REEJECUTAR === '1') return casos;
+    const hechos = casos.filter((c) => {
+        const r = resultados[c.nro] as { resultado?: string; poliza?: string } | undefined;
+        return r?.resultado === 'Éxito' && r.poliza === c.poliza;
+    });
+    for (let i = 0; i < hechos.length; i++) consola.omitido();
+    if (hechos.length) {
+        console.log(`${GRIS}Ya procesados, se omiten (${hechos.length}): ${hechos.map((c) => c.nro).join(', ')} · para repetirlos: SCTR_REEJECUTAR=1${FIN}`);
+    }
+    return casos.filter((c) => !hechos.includes(c));
+}

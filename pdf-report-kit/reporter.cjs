@@ -195,15 +195,17 @@ async function generateReports(summary, outputDir, options = {}) {
     tests: sortTestsByCaseId(expandRows(summary.tests || [])),
     counts: summarize(expandRows(summary.tests || [])),
   };
-  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
-    .catch(() => chromium.launch({ headless: true }));
+  // Chromium de Playwright primero: con Chrome (channel 'chrome') en headless, evaluate con capturas grandes
+  // se cuelga a veces en Windows y el reporte nunca termina de generarse.
+  const browser = await chromium.launch({ headless: true })
+    .catch(() => chromium.launch({ headless: true, channel: 'chrome' }));
   const tempHtmlPath = path.join(resolvedOutputDir, '.reporte-temporal.html');
   try {
     // Las capturas de pantalla completa en PNG hacen un HTML de cientos de MB que tumba a Chromium:
     // se reducen a JPEG (ancho máx. 1100 px) antes de incrustarlas en el HTML y el PDF.
     const lienzo = await browser.newPage();
     await lienzo.setContent('<canvas id="c"></canvas>');
-    const compress = (body) => lienzo.evaluate(async (src) => {
+    const comprimir = (body) => lienzo.evaluate(async (src) => {
       const img = new Image();
       img.src = src;
       await img.decode();
@@ -217,6 +219,19 @@ async function generateReports(summary, outputDir, options = {}) {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', 0.72);
     }, `data:image/png;base64,${body.toString('base64')}`);
+    // Si una captura no se comprime en 30 s se incrusta tal cual (el reporte siempre termina)
+    let lienzoColgado = false;
+    const compress = async (body) => {
+      if (lienzoColgado) return `data:image/png;base64,${body.toString('base64')}`;
+      let timer;
+      const limite = new Promise((resolve) => { timer = setTimeout(() => resolve(null), 30_000); });
+      const r = await Promise.race([comprimir(body).catch(() => null), limite]);
+      clearTimeout(timer);
+      if (r) return r;
+      lienzoColgado = true;
+      console.warn('[pdf-report-kit] Una captura no se pudo comprimir en 30 s: las capturas se incrustan sin comprimir.');
+      return `data:image/png;base64,${body.toString('base64')}`;
+    };
 
     const summaryWithEvidence = await attachInlineEvidence(
       normalizedSummary,
@@ -224,7 +239,7 @@ async function generateReports(summary, outputDir, options = {}) {
       resolvedOutputDir,
       compress,
     );
-    await lienzo.close();
+    await Promise.race([lienzo.close().catch(() => undefined), new Promise((r) => setTimeout(r, 5_000))]);
     const logo = await fs.readFile(path.join(__dirname, 'logo', 'logo.png'));
     const logoDataUrl = `data:image/png;base64,${logo.toString('base64')}`;
     const reportHtml = renderHtml(summaryWithEvidence, logoDataUrl);
