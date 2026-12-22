@@ -9,7 +9,7 @@ import { propagarPolizasAProcesos, resumenAsignacionProcesos } from '../support/
 async function copiarPolizasAProcesos($testInfo: { attach: (n: string, o: { body: string; contentType: string }) => Promise<void> }) {
     try {
         const texto = resumenAsignacionProcesos(propagarPolizasAProcesos());
-        console.log('[SCTR-EMISION] ' + texto);
+        console.log('[SCTR-EMISION] ' + texto.split('\n').filter((l) => !/^\s+\S+ ← /.test(l)).join('\n'));
         await $testInfo.attach('Pólizas copiadas a procesos', { body: texto, contentType: 'text/plain' });
     } catch (e) {
         console.log(`[SCTR-EMISION] No se pudieron copiar las pólizas a Inclusión/Exclusión/Neteo/Renovación (¿Excel abierto?): ${(e as Error).message}. Luego ejecuta: npm run sctr:asignar-polizas`);
@@ -45,11 +45,9 @@ When('se ejecutan los casos de la hoja Emisión de SCTR-General', async ({ sctrE
         })),
     };
     await $testInfo.attach('Reporte de ejecución SCTR General', { body: JSON.stringify(resumen, null, 2), contentType: 'application/json' });
-    console.log('[SCTR-EMISION] ' + (r.filas.map((f) => `${f.fila.nro}: ${f.veredicto}${f.polizaSalud ? ` Salud ${f.polizaSalud}` : ''}${f.polizaPension ? ` Pensión ${f.polizaPension}` : ''}${f.omitida ? ` (${f.omitida})` : ''}`).join(' | ') || 'sin filas'));
 
     for (const e of r.erroresDeSesion) if (e.captura?.length) await $testInfo.attach(`Fallo de autenticación - ${e.usuario}`, { body: e.captura, contentType: 'image/png' });
     for (const f of r.filas) for (const e of f.evidencias) if (e.imagen.length) await $testInfo.attach(`${f.fila.nro} - ${e.nombre}`, { body: e.imagen, contentType: 'image/png' });
-    for (const f of r.filas) console.log(`[SCTR-EMISION] ${f.fila.nro} notas:\n  ${f.notas.join('\n  ') || '-'}`);
     // Detalle de cada paso (mensajes de la aplicación) para el que ejecuta por consola
     await $testInfo.attach('Notas de emisión', { body: r.filas.map((f) => `${f.fila.nro} (${f.veredicto}):\n  ${f.notas.join('\n  ') || '-'}`).join('\n'), contentType: 'text/plain' });
 });

@@ -82,6 +82,8 @@ Todos los procesos en orden (Inclusión → Exclusión → Neteo → Renovación
 npm run sctr:procesos
 npm run sctr:validaciones                    # solo las validaciones de los 4 procesos
 ```
+**Consola**: en Emisión y en los 4 procesos sale una línea por caso con su duración, pintada según el resultado: **verde PASS** (emitió o procesó), **rojo FAIL** (falló) y **amarillo VALIDACIÓN** (casos de validación o filas de Emisión con "Genera Emision" NO). Al final sale el conteo y el **tiempo total** de la ejecución. Para ver además el paso a paso (avisos de la app, reintentos, recargas) usa `SCTR_DETALLE=1` (PowerShell: `$env:SCTR_DETALLE="1"`; bash: `SCTR_DETALLE=1 npm run …`). El detalle completo queda igual en `reports/procesos/` y en el reporte.
+
 Solo algunos casos, con la variable `CASOS`:
 ```powershell
 # PowerShell (Windows)

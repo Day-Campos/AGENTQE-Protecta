@@ -4,6 +4,7 @@ import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
 import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
+import { ConsolaEjecucion } from '../tests/support/consola';
 
 /**
  * Inclusión SCTR en lote (pago a Crédito para todos):
@@ -22,7 +23,9 @@ const casos = leerCasosProceso('Inclusión')
     .filter((c) => !process.env.CASOS || process.env.CASOS.split(',').includes(c.nro));
 
 const hora = () => new Date().toTimeString().slice(0, 8);
-const log = (nro: string, m: string) => console.log(`[INCLUSION ${hora()}] ${nro}: ${m}`);
+// Consola resumida: una línea de color por caso y el tiempo total; el detalle solo con SCTR_DETALLE=1
+const consola = new ConsolaEjecucion('INCLUSIÓN');
+const log = (nro: string, m: string) => consola.detalle(nro, m);
 
 function ventana(page: Page): Locator { return page.locator('[role=dialog], .swal2-popup, .modal.show').filter({ visible: true }).last(); }
 async function textoVentana(page: Page) { const v = ventana(page); return (await v.isVisible().catch(() => false)) ? (await v.innerText().catch(() => '')).replace(/\s+/g, ' ').trim() : ''; }
@@ -57,12 +60,12 @@ async function irAConsulta(page: Page) {
     for (let intento = 1; intento <= 3; intento++) {
         try {
             const menu = await page.getByRole('listitem').getByRole('button', { name: 'SCTR', exact: true }).first().waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false);
-            if (!menu) { console.log(`[INCLUSION ${hora()}] página en blanco o sin menú: se vuelve a entrar`); await login(page); }
+            if (!menu) { log('-', `página en blanco o sin menú: se vuelve a entrar`); await login(page); }
             await irPorMenu(page);
             await sinCarga(page);
             return;
         } catch (e) {
-            console.log(`[INCLUSION ${hora()}] no se pudo abrir Consulta de Transacciones (${(e as Error).message.split('\n')[0].slice(0, 100)}); se vuelve a entrar`);
+            log('-', `no se pudo abrir Consulta de Transacciones (${(e as Error).message.split('\n')[0].slice(0, 100)}); se vuelve a entrar`);
             await login(page);
         }
     }
@@ -186,11 +189,12 @@ async function procesar(page: Page, nro: string): Promise<string> {
 
 test('Inclusión SCTR en lote (Crédito)', async ({ page }) => {
     test.setTimeout(4 * 60 * 60_000);
+    consola.iniciar();
     const resultados: Record<string, unknown> = fs.existsSync(RESULTADOS) ? JSON.parse(fs.readFileSync(RESULTADOS, 'utf8')) : {};
     await login(page);
     for (const c of casos) {
         const t0 = Date.now();
-        log(c.nro, `iniciando (póliza ${c.poliza})`);
+        consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
         let res: Record<string, unknown> = {};
         for (let intento = 1; intento <= 2; intento++) {
             try {
@@ -211,6 +215,8 @@ test('Inclusión SCTR en lote (Crédito)', async ({ page }) => {
         }
         resultados[c.nro] = { ...res, segundos: Math.round((Date.now() - t0) / 1000), hora: hora() };
         fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
-        log(c.nro, `${res.resultado}${res.constancia ? ` · constancia ${res.constancia}` : ''}${res.detalle ? ` · ${res.detalle}` : ''} (${Math.round((Date.now() - t0) / 1000)} s)`);
+        consola.caso(c.nro, res.resultado === 'Éxito' ? 'PASS' : 'FAIL', Date.now() - t0,
+            res.constancia ? `constancia ${res.constancia}` : String(res.detalle ?? (res.resultado === 'Éxito' ? 'sin constancia' : '')));
     }
+    consola.total();
 });

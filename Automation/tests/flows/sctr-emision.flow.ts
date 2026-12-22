@@ -7,6 +7,7 @@ import { SctrMenuPage } from '../pages/sctr-menu.page';
 import { SctrEmisionPage, EstadoCotizacion } from '../pages/sctr-emision.page';
 import { environment } from '../support/environment';
 import { claveUsuario, credencialesDeUsuario } from '../support/sctr-general/usuarios';
+import { ConsolaEjecucion, EstadoCaso } from '../support/consola';
 import {
     FilaGeneralEmision, RUTA_SCTR_GENERAL, escribirPolizas, cotizacionesNaranjas, leerCotizacionGeneral, leerEmisionGeneral, resolverUsuariosEmision,
 } from '../support/data/sctr-general.excel';
@@ -65,6 +66,12 @@ const sinTildes = (v: string) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').trim
  * verifica en Consulta de Cotización el estado y el sombreado esperado. Una sesión por usuario (el de la cotización de origen).
  * Filtros por entorno: SCTR_GENERAL_NROS ("CP-050,CP-053"), SCTR_GENERAL_USUARIO, SCTR_EMISION_REEJECUTAR=1, SCTR_EMISION_TRAMA.
  */
+/** Verde PASS = emitió; amarillo VALIDACIÓN = fila que no emite (Genera Emision NO: cash/transferencia) o de validación; rojo FAIL = falló. */
+function estadoEmision(res: { veredicto: string; fila: { generaEmision: boolean; tipoPrueba: string } }): EstadoCaso {
+    if (/fall/i.test(res.veredicto)) return 'FAIL';
+    return !res.fila.generaEmision || /valid/i.test(res.fila.tipoPrueba) ? 'VALIDACION' : 'PASS';
+}
+
 export class SctrEmisionFlow extends BaseFlow {
     // No readonly: si una fila se cuelga se reemplaza la pestaña (ver reiniciarPagina)
     private loginPage: SctrLoginPage;
@@ -96,7 +103,7 @@ export class SctrEmisionFlow extends BaseFlow {
             await v.locator('button, a.btn, input[type="button"]').filter({ hasText: /^\s*(ok|aceptar)\s*$/i }).first().click({ timeout: 3_000 }).catch(() => undefined);
             if (texto) {
                 this.avisosCerrados.push(texto);
-                console.log(`[SCTR-EMISION] aviso cerrado automáticamente: ${texto.slice(0, 200)}`);
+                this.consola.detalle('-', `aviso cerrado automáticamente: ${texto.slice(0, 200)}`);
             }
         }, { noWaitAfter: true });
     }
@@ -104,6 +111,7 @@ export class SctrEmisionFlow extends BaseFlow {
     async ejecutar(ruta = RUTA_SCTR_GENERAL): Promise<ResultadoEjecucionEmision> {
         const r: ResultadoEjecucionEmision = { fechaHora: new Date().toISOString(), ruta, filas: [], erroresDeSesion: [], evidencias: [] };
         this.resultado = r;
+        this.consola.iniciar();
         this.page.setDefaultTimeout(environment.sctrTimeoutMs);
         await this.instalarCierreAvisos(this.page);
         if (!fs.existsSync(TRAMA)) throw new Error(`No existe la trama de emisión: ${TRAMA}`);
@@ -141,7 +149,7 @@ export class SctrEmisionFlow extends BaseFlow {
                     try { ingreso = await this.iniciarSesion(filas[0].usuario, intentoLogin < 3 ? 25_000 : environment.sctrTimeoutMs); break; } catch (e) {
                         const msg = (e as Error).message.split('\n')[0];
                         if (intentoLogin >= 3 || /credencial inv[aá]lida/i.test(msg)) throw e;
-                        console.log(`[SCTR-EMISION] login del usuario ${nombre} intento ${intentoLogin} falló (${msg.slice(0, 150)}); se reintenta`);
+                        this.consola.detalle('-', `login del usuario ${nombre} intento ${intentoLogin} falló (${msg.slice(0, 150)}); se reintenta`);
                         await this.page.waitForTimeout(2_000);
                     }
                 }
@@ -155,7 +163,7 @@ export class SctrEmisionFlow extends BaseFlow {
             }
             for (const f of filas) {
                 const inicio = Date.now();
-                this.log(f, `iniciando (cotización ${f.nroCotizacion}, pago ${f.formaPago || '-'}, usuario ${nombre})`);
+                this.consola.iniciaCaso(f.nro, `cotización ${f.nroCotizacion} · pago ${f.formaPago || '-'}`);
                 let res = await this.procesarConLimite(f, ruta);
                 // Error de plataforma sin póliza: se reintenta la fila completa una vez (si la emisión sí ocurrió, la app dirá "ya emitida")
                 const errorPlataforma = /error con el servidor|error al leer el excel|al validar la trama|no recarg[oó]|plataforma lenta|bloquead|Timeout|superó el límite|no termin[oó] de cargar|No apareci[oó] la pantalla/i;
@@ -167,18 +175,22 @@ export class SctrEmisionFlow extends BaseFlow {
                     res.evidencias.unshift(...previo.evidencias.map((e) => ({ ...e, nombre: `Intento 1 - ${e.nombre}` })));
                 }
                 const pol = [res.polizaSalud && `Salud ${res.polizaSalud}`, res.polizaPension && `Pensión ${res.polizaPension}`].filter(Boolean).join(' / ');
-                this.log(f, `${res.veredicto}${pol ? ` · pólizas ${pol}` : ''}${res.detalle ? ` · ${res.detalle.slice(0, 200)}` : ''} (${Math.round((Date.now() - inicio) / 1000)} s)`);
+                this.consola.caso(f.nro, estadoEmision(res), Date.now() - inicio, res.veredicto === 'Fallo' ? res.detalle : pol || res.detalle);
                 if (ingreso) res.evidencias.unshift({ nombre: `Ingreso al sistema (usuario ${nombre})`, imagen: ingreso });
                 r.filas.push(res);
             }
         }
         r.filas.sort((a, b) => a.fila.filaExcel - b.fila.filaExcel);
+        for (const f of r.filas) if (f.veredicto === 'Omitida') this.consola.omitido();
+        this.consola.total();
         return r;
     }
 
-    /** Avance en vivo en la consola (el reporte solo sale al final). */
+    /** Consola resumida (una línea de color por fila y el tiempo total); el paso a paso solo con SCTR_DETALLE=1. */
+    private readonly consola = new ConsolaEjecucion('EMISIÓN');
+
     private log(fila: FilaGeneralEmision, mensaje: string) {
-        console.log(`[SCTR-EMISION ${new Date().toLocaleTimeString('es-PE', { hour12: false })}] ${fila.nro}: ${mensaje}`);
+        this.consola.detalle(fila.nro, mensaje);
     }
 
     private async iniciarSesion(usuario: string, limiteLoginMs = environment.sctrTimeoutMs): Promise<Buffer> {

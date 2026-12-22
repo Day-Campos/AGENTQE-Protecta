@@ -4,6 +4,7 @@ import path from 'path';
 import { SctrLoginPage } from '../tests/pages/sctr-login.page';
 import { credencialesDeUsuario } from '../tests/support/sctr-general/usuarios';
 import { leerCasosProceso } from '../tests/support/data/sctr-procesos.excel';
+import { ConsolaEjecucion } from '../tests/support/consola';
 
 /**
  * Validaciones de Renovación SCTR (REN-001, REN-002, REN-003, REN-040). Solo observa: nunca pulsa PROCESAR.
@@ -26,7 +27,9 @@ const CASOS = [
 ].filter(c => c.poliza && (!process.env.CASOS || process.env.CASOS.split(',').includes(c.nro)));
 
 const hora = () => new Date().toTimeString().slice(0, 8);
-const log = (nro: string, m: string) => console.log(`[VALIDACION-REN ${hora()}] ${nro}: ${m}`);
+// Consola resumida: una línea de color por caso y el tiempo total; el detalle solo con SCTR_DETALLE=1
+const consola = new ConsolaEjecucion('RENOVACIÓN VALIDACIONES');
+const log = (nro: string, m: string) => consola.detalle(nro, m);
 
 function ventana(page: Page): Locator { return page.locator('[role=dialog], .swal2-popup, .modal.show').filter({ visible: true }).last(); }
 async function textoVentana(page: Page) { const v = ventana(page); return (await v.isVisible().catch(() => false)) ? (await v.innerText().catch(() => '')).replace(/\s+/g, ' ').trim() : ''; }
@@ -88,11 +91,12 @@ async function estadoCampos(page: Page) {
 
 test('Validaciones de Renovación SCTR (sin procesar)', async ({ page }) => {
     test.setTimeout(60 * 60_000);
+    consola.iniciar();
     const resultados: Record<string, unknown> = fs.existsSync(RESULTADOS) ? JSON.parse(fs.readFileSync(RESULTADOS, 'utf8')) : {};
     await login(page);
     for (const c of CASOS) {
         const t0 = Date.now();
-        log(c.nro, `iniciando (póliza ${c.poliza})`);
+        consola.iniciaCaso(c.nro, `póliza ${c.poliza}`);
         const mensajes: string[] = [];
         let res: Record<string, unknown> = {};
         try {
@@ -143,6 +147,7 @@ test('Validaciones de Renovación SCTR (sin procesar)', async ({ page }) => {
         }
         resultados[c.nro] = { poliza: c.poliza, mensajes, ...res, segundos: Math.round((Date.now() - t0) / 1000) };
         fs.writeFileSync(RESULTADOS, JSON.stringify(resultados, null, 1));
-        log(c.nro, `fin (${Math.round((Date.now() - t0) / 1000)} s)${res.error ? ` · error: ${res.error}` : ''}`);
+        consola.caso(c.nro, res.error ? 'FAIL' : 'VALIDACION', Date.now() - t0, res.error ? String(res.error) : `póliza ${c.poliza}`);
     }
+    consola.total();
 });
