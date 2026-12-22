@@ -1,5 +1,5 @@
 /**
- * Salida de consola resumida para Emisión e Inclusión/Exclusión/Neteo/Renovación:
+ * Salida de consola resumida para Cotización, Emisión e Inclusión/Exclusión/Neteo/Renovación:
  *   - una línea al iniciar cada caso y una línea de resultado pintada: verde PASS, rojo FAIL, amarillo VALIDACIÓN, con su duración;
  *   - al final, el conteo y el tiempo total de la ejecución.
  * El detalle paso a paso (avisos de la app, reintentos, recargas) solo sale con SCTR_DETALLE=1; igual queda en los resultados/reportes.

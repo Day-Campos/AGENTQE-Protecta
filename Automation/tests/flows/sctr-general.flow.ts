@@ -7,6 +7,7 @@ import { SctrLoginPage } from '../pages/sctr-login.page';
 import { SctrMenuPage } from '../pages/sctr-menu.page';
 import { OpcionNoDisponibleError } from '../pages/sctr-cotizador.page';
 import { environment } from '../support/environment';
+import { ConsolaEjecucion, EstadoCaso } from '../support/consola';
 import { credencialesDeUsuario, claveUsuario } from '../support/sctr-general/usuarios';
 import { FilaGeneralCotizacion, RUTA_SCTR_GENERAL, escribirNroCotizacion, leerCotizacionGeneral } from '../support/data/sctr-general.excel';
 
@@ -65,6 +66,7 @@ export class SctrGeneralFlow extends BaseFlow {
     private readonly loginPage: SctrLoginPage;
     private readonly menuPage: SctrMenuPage;
     resultado?: ResultadoEjecucionGeneral;
+    private readonly consola = new ConsolaEjecucion('COTIZACIÓN');
 
     constructor(page: Page) {
         super(page);
@@ -76,6 +78,7 @@ export class SctrGeneralFlow extends BaseFlow {
     async ejecutar(ruta = RUTA_SCTR_GENERAL): Promise<ResultadoEjecucionGeneral> {
         const r: ResultadoEjecucionGeneral = { fechaHora: new Date().toISOString(), ruta, filas: [], erroresDeSesion: [], evidencias: [] };
         this.resultado = r;
+        this.consola.iniciar();
         this.page.setDefaultTimeout(environment.sctrTimeoutMs);
         // El aviso "estado de cuenta" (cliente con facturas pendientes) puede aparecer en cualquier momento y bloquea los clics:
         // se cancela la descarga automáticamente, igual que hace SCTR-1 al buscar el contratante.
@@ -89,6 +92,7 @@ export class SctrGeneralFlow extends BaseFlow {
         try {
             return await this.ejecutarGrupos(r, ruta);
         } finally {
+            this.consola.total();
             // Si queda activo al terminar la prueba, un aviso tardío deja un clic interrumpido ("Test ended")
             await this.page.removeLocatorHandler(avisoEstadoCuenta).catch(() => undefined);
         }
@@ -110,6 +114,12 @@ export class SctrGeneralFlow extends BaseFlow {
                 continue;
             }
             pendientes.push(f);
+        }
+        const omitidas = r.filas.filter((f) => f.omitida);
+        omitidas.forEach(() => this.consola.omitido());
+        if (omitidas.length) {
+            console.log(`Ya tienen Nro Cotizacion en el Excel, se omiten (${omitidas.length}): ${omitidas.map((f) => f.fila.nro).join(', ')}`
+                + '\nPara volver a cotizarlas (crea cotizaciones nuevas y sobrescribe el número): npm run test:sctr-general:todos');
         }
 
         // Una sesión por usuario, en el orden en que aparece cada usuario en el Excel
@@ -139,17 +149,17 @@ export class SctrGeneralFlow extends BaseFlow {
                 const causa = `Error de autenticación del usuario "${nombre}" (${clave || 'SCTR_USER'}): ${(e as Error).message.split('\n')[0]}`;
                 r.erroresDeSesion.push({ usuario: nombre, causa, captura: await this.captura() });
                 const previas = [{ nombre: `Ingreso al sistema (usuario ${nombre}) - fallo de autenticación`, imagen: await this.captura() }];
+                for (const f of filas) this.consola.caso(f.nro, 'FAIL', 0, causa);
                 for (const f of filas) r.filas.push({ fila: f, veredicto: 'Fallo', detalle: causa, escritoEnExcel: false, evidenciasPrevias: previas });
                 continue;
             }
             for (const f of filas) {
-                console.log(`[SCTR-GENERAL] ${f.nro} (${nombre}): iniciando...`);
+                this.consola.iniciaCaso(f.nro, `usuario ${nombre}`);
                 const inicio = Date.now();
                 const res = await this.procesar(f, ruta);
-                const seg = (Date.now() - inicio) / 1000;
-                const duracion = seg >= 60 ? `${Math.floor(seg / 60)}m ${Math.round(seg % 60)}s` : `${seg.toFixed(1)}s`;
-                const color = /^[ÉE]xito/i.test(res.veredicto) ? '\x1b[32m' : /fall/i.test(res.veredicto) ? '\x1b[31m' : '\x1b[33m'; // verde / rojo / amarillo
-                console.log(`${color}[SCTR-GENERAL] ${f.nro}: ${res.veredicto}${res.numeroCotizacion ? ` N° ${res.numeroCotizacion}` : ''}${res.detalle ? ` · ${res.detalle.slice(0, 160)}` : ''} (${duracion})\x1b[0m`);
+                const estado: EstadoCaso = res.veredicto === 'Fallo' ? 'FAIL' : f.generaCotizacion ? 'PASS' : 'VALIDACION';
+                const dato = [res.numeroCotizacion && `N° ${res.numeroCotizacion}`, res.detalle].filter(Boolean).join(' · ');
+                this.consola.caso(f.nro, estado, Date.now() - inicio, dato);
                 // Cada CP lleva la pantalla de ingreso al sistema: es lo que evidencia con qué usuario se ejecutó
                 if (capturaIngreso) res.evidenciasPrevias = [{ nombre: `Ingreso al sistema (usuario ${nombre})`, imagen: capturaIngreso }];
                 r.filas.push(res);

@@ -47,7 +47,6 @@ When('se ejecutan los casos de la hoja Cotización de SCTR-General', async ({ sc
         })),
     };
     await $testInfo.attach('Reporte de ejecución SCTR General', { body: JSON.stringify(resumen, null, 2), contentType: 'application/json' });
-    console.log('[SCTR-GENERAL] ' + (r.filas.map((f) => `${f.fila.nro}: ${f.veredicto}${f.numeroCotizacion ? ` N° ${f.numeroCotizacion}` : ''}${f.omitida ? ` (${f.omitida})` : ''}`).join(' | ') || 'sin filas'));
 
     for (const e of r.erroresDeSesion) if (e.captura?.length) await $testInfo.attach(`Fallo de autenticación - ${e.usuario}`, { body: e.captura, contentType: 'image/png' });
     for (const e of r.evidencias) await $testInfo.attach(e.nombre, { body: e.imagen, contentType: 'image/png' });
