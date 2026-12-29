@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { TestInfo } from '@playwright/test';
-import { leerCasosProceso, HojaProceso } from './data/sctr-procesos.excel';
+import { leerCasosProceso, HojaProceso, HOJA_ANULACION } from './data/sctr-procesos.excel';
 
 /**
  * Reporte HTML/PDF (pdf-report-kit) de un proceso SCTR (Inclusión, Exclusión, Neteo, Renovación) con TODOS sus casos:
@@ -13,8 +13,8 @@ import { leerCasosProceso, HojaProceso } from './data/sctr-procesos.excel';
  * Casos sin resultado salen como "No ejecutado".
  */
 const NOMBRE_REPORTE = 'Reporte de ejecución SCTR General';
-export type ClaveProceso = 'inclusion' | 'exclusion' | 'neteo' | 'renovacion';
-export const HOJA_DE: Record<ClaveProceso, HojaProceso> = { inclusion: 'Inclusión', exclusion: 'Exclusión', neteo: 'Neteo', renovacion: 'Renovación' };
+export type ClaveProceso = 'inclusion' | 'exclusion' | 'neteo' | 'renovacion' | 'anulacion';
+export const HOJA_DE: Record<ClaveProceso, HojaProceso | typeof HOJA_ANULACION> = { inclusion: 'Inclusión', exclusion: 'Exclusión', neteo: 'Neteo', renovacion: 'Renovación', anulacion: 'Anulación' };
 const PROCESOS = path.resolve(__dirname, '../../reports/procesos');
 
 type Resultado = Record<string, unknown> & { resultado?: string; constancia?: string; detalle?: string; error?: string; hora?: string; inicio?: string; fin?: string; mensajes?: string[] };
@@ -32,7 +32,7 @@ export async function adjuntarReporteProceso(testInfo: TestInfo, clave: ClavePro
     const validaciones = leerResultados(carpetas.validaciones);
     const filas = [];
     for (const c of leerCasosProceso(hoja)) {
-        const esGenerar = /^\s*generar/i.test(c.nombre);
+        const esGenerar = /^\s*(generar|anulaci)/i.test(c.nombre);
         const carpeta = esGenerar ? carpetas.lote : carpetas.validaciones;
         const r = (esGenerar ? lote : validaciones)[c.nro];
         const nombreCaso = `${c.nro} · ${c.nombre}${c.poliza ? ` · póliza ${c.poliza}` : ''}`;
@@ -47,6 +47,8 @@ export async function adjuntarReporteProceso(testInfo: TestInfo, clave: ClavePro
 }
 
 function filaGenerar(r: Resultado) {
+    if (r.resultado === 'Validación') return { veredicto: 'Validación', detalle: `Mensaje de la aplicación: ${r.mensaje ?? '-'}` };
+    if (r.resultado === 'Simulado') return { veredicto: 'Validación', detalle: `Simulación (no anuló): ${r.detalle ?? ''}` };
     const exito = r.resultado === 'Éxito';
     return {
         veredicto: exito ? 'Éxito' : 'Fallo',
@@ -88,6 +90,10 @@ const NOMBRES: Array<[RegExp, string]> = [
     [/-error$/, 'Mensaje de error de la aplicación'],
     [/-sin-constancia$/, 'Sin mensaje de constancia'],
     [/-busqueda$/, 'Búsqueda de la póliza'],
+    [/-antes-de-procesar$/, 'Formulario antes de PROCESAR'],
+    [/-mensaje-(\d+)$/, 'Mensaje de la aplicación ($1)'],
+    [/-sin-confirmacion$/, 'Sin confirmación de la anulación'],
+    [/-error-apertura$/, 'Mensaje al abrir ANULAR'],
     [/-formulario$/, 'Formulario'],
     [/-validacion$/, 'Validación'],
 ];

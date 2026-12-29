@@ -1,4 +1,5 @@
 import { Page } from '@playwright/test';
+import { esDerivadaATecnica, numeroDeCotizacion } from '../support/mensajes-cotizacion';
 import { BaseFlow } from './base.flow';
 import { SctrLoginPage } from '../pages/sctr-login.page';
 import { SctrMenuPage } from '../pages/sctr-menu.page';
@@ -243,7 +244,7 @@ export class CotizacionSctrFlow extends BaseFlow {
                 throw new Error('La aplicación no mostró la pantalla final de la cotización');
             }
             const final = await this.dialogo.texto();
-            const numero = /cotizaci[oó]n\s*N[°º]?\s*(\d+)/i.exec(final)?.[1];
+            const numero = numeroDeCotizacion(final);
             await evidencia('Generación de cotización y número');
             if (rf.estado.trabajosEnMina) {
                 // REQ-8.2, Q47 (HU v14): el número es correcto; Éxito con observación si hay número Y mensaje de
@@ -251,7 +252,7 @@ export class CotizacionSctrFlow extends BaseFlow {
                 if (numero) rf.numeroCotizacion = numero; // se registra la cotización creada aunque la fila termine en Fallo
                 if (!numero) throw new Error(`Con Trabajos en Mina no se obtuvo número de cotización. Mensaje: ${final}`);
                 // La app usa varias redacciones: "pendiente de aprobación por el área técnica", "derivada a técnica … esperar la aprobación de la EPS y de PROTECTA"
-                if (!/pendiente\s+de\s+aprobaci[oó]n[\s\S]*t[eé]cnica|deriv\w*\s+a\s+(?:la\s+)?(?:[aá]rea\s+)?t[eé]cnica/i.test(final)) {
+                if (!esDerivadaATecnica(final)) {
                     throw new Error(`Con Trabajos en Mina no apareció el mensaje de pendiente de aprobación por el área técnica. Mensaje: ${final}`);
                 }
                 rf.observacion = `Pendiente de aprobación por el área técnica: ${final}`;

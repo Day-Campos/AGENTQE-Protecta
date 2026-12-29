@@ -10,7 +10,7 @@ const reportKit = resolve(__dirname, '../../pdf-report-kit/reporter.cjs');
 const args = process.argv.slice(2);
 const clave = args.includes('reporte-proceso') && args.includes('--grep') ? args[args.indexOf('--grep') + 1]
   : args.find((a) => /^[a-z]+-(lote|validaciones)$/i.test(a))?.split('-')[0];
-const NOMBRES: Record<string, string> = { inclusion: 'Inclusión', exclusion: 'Exclusión', neteo: 'Neteo', renovacion: 'Renovación' };
+const NOMBRES: Record<string, string> = { inclusion: 'Inclusión', exclusion: 'Exclusión', neteo: 'Neteo', renovacion: 'Renovación', anulacion: 'Anulación' };
 const proceso = clave ? NOMBRES[clave] ?? clave : 'procesos';
 
 export default defineConfig({

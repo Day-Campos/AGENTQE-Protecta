@@ -8,6 +8,7 @@ import { SctrMenuPage } from '../pages/sctr-menu.page';
 import { OpcionNoDisponibleError } from '../pages/sctr-cotizador.page';
 import { environment } from '../support/environment';
 import { ConsolaEjecucion, EstadoCaso } from '../support/consola';
+import { esDerivadaATecnica, numeroDeCotizacion } from '../support/mensajes-cotizacion';
 import { credencialesDeUsuario, claveUsuario } from '../support/sctr-general/usuarios';
 import { FilaGeneralCotizacion, RUTA_SCTR_GENERAL, escribirNroCotizacion, leerCotizacionGeneral } from '../support/data/sctr-general.excel';
 
@@ -184,7 +185,7 @@ export class SctrGeneralFlow extends BaseFlow {
             const textos: string[] = [];
             dlg.texto = async () => { const t = await textoOriginal(); if (t) textos.push(t); return t; };
             try { base = await procesarFila(fila); } finally { dlg.texto = textoOriginal; }
-            const derivada = textos.filter((t) => /t[eé]cnica|aprobaci[oó]n de la EPS|esperar la aprobaci[oó]n|pendiente de aprobaci[oó]n/i.test(t)).pop();
+            const derivada = textos.filter((t) => esDerivadaATecnica(t) || /t[eé]cnica|aprobaci[oó]n de la EPS|esperar la aprobaci[oó]n|pendiente de aprobaci[oó]n/i.test(t)).pop();
             if (/deriv\w*\s+a\s+t[eé]cnica/i.test(fila.resultadoEsperado) && base.numeroCotizacion) {
                 if (derivada) {
                     base.observacion = `Mensaje de derivación/aprobación: ${derivada}`;
@@ -241,7 +242,7 @@ export class SctrGeneralFlow extends BaseFlow {
         // Si la app muestra un aviso previo (p. ej. "estado de cuenta") el flujo de SCTR-1 puede leer ese texto en lugar del
         // mensaje final y no captura el número aunque la cotización SÍ se creó. Se recupera del mensaje final de la aplicación.
         if (fila.generaCotizacion && base.resultado === 'Fallo' && !base.numeroCotizacion) {
-            const creada = /se ha generado correctamente la cotizaci[oó]n\s*N[°º]?\s*(\d+)/i.exec(base.mensaje ?? '')?.[1];
+            const creada = /se ha generado correctamente/i.test((base.mensaje ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')) ? numeroDeCotizacion(base.mensaje ?? '') : undefined;
             if (creada) {
                 base.numeroCotizacion = creada;
                 base.resultado = 'Éxito con observación';

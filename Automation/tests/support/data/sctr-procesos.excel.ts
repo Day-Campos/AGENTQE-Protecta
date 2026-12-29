@@ -15,6 +15,8 @@ import { HOJA_EMISION, RUTA_SCTR_GENERAL, cotizacionesParaEmision, leerCotizacio
 export const HOJA_GRILLA = 'Grilla';
 export const HOJAS_PROCESO = ['Inclusión', 'Exclusión', 'Neteo', 'Renovación'] as const;
 export type HojaProceso = (typeof HOJAS_PROCESO)[number];
+/** Anulación no está en HOJAS_PROCESO (se procesa aparte, con su propia regla: solo pólizas sin tipo de facturación). */
+export const HOJA_ANULACION = 'Anulación';
 const FILA_ENCABEZADO = 4;
 
 type Tipo = 'mixta' | 'pension' | 'salud';
@@ -143,7 +145,7 @@ function polizasDeEmision(ruta: string, grilla: Map<string, Map<string, Rol>>): 
     });
 }
 
-export type AsignacionProceso = { hoja: HojaProceso; fila: number; caso: string; origen?: string; salud: string; pension: string; cambio: boolean; motivo?: string };
+export type AsignacionProceso = { hoja: HojaProceso | typeof HOJA_ANULACION; fila: number; caso: string; origen?: string; salud: string; pension: string; cambio: boolean; motivo?: string };
 export type ResultadoAsignacionProcesos = { asignaciones: AsignacionProceso[]; respaldo?: string };
 
 /**
@@ -199,6 +201,67 @@ export function calcularPolizasProcesos(ruta = RUTA_SCTR_GENERAL): AsignacionPro
             salida.push({ hoja, fila: i + 1, caso, origen: origen?.nro, salud, pension, motivo, cambio: actualSalud !== salud || actualPension !== pension });
         });
     }
+    salida.push(...calcularPolizasAnulacion(ruta, polizas));
+    return salida;
+}
+
+/** Pólizas ya anuladas con éxito (resultados.json de anulacion-lote): no se vuelven a asignar. */
+function polizasYaAnuladas(): Set<string> {
+    const f = path.resolve(__dirname, '../../../reports/procesos/anulacion-lote/resultados.json');
+    if (!fs.existsSync(f)) return new Set();
+    try {
+        const r = JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, { resultado?: string; poliza?: string }>;
+        // Éxito, o fallo porque la app ya la mostraba como no vigente (anulada antes): en ambos casos ya no sirve para anular
+        return new Set(Object.values(r).filter((x) => x.poliza && (x.resultado === 'Éxito' || /no está vigente/i.test((x as { detalle?: string }).detalle ?? ''))).map((x) => x.poliza!));
+    } catch { return new Set(); }
+}
+
+/**
+ * Anulación: solo sirven pólizas de Emisión SIN tipo de facturación (ni anticipada, ni acumulada, ni mixta), del tipo que pide el caso
+ * (Mixta / Pensión / Salud, con el color de esa Grilla) y que no estén ya anuladas. Cada caso usa una póliza distinta.
+ * Los casos de validación ("Tipo de prueba" = Validación: AN-007, AN-008) conservan su póliza ("No se borra, se reutiliza").
+ * Una póliza ya puesta en el caso se respeta si cumple la regla; si no, se reemplaza por la siguiente disponible.
+ */
+function calcularPolizasAnulacion(ruta: string, polizas: PolizaEmision[]): AsignacionProceso[] {
+    const filas = leerHojaXlsx(ruta, HOJA_ANULACION);
+    const [cNombre, cSalud, cPension] = ['Nombre Caso', 'Nro Poliza Salud', 'Nro Poliza Pension'].map((n) => columnaDe(filas, HOJA_ANULACION, n));
+    const cTipoPrueba = (filas[FILA_ENCABEZADO - 1] ?? []).map(normalizarTexto).indexOf(normalizarTexto('Tipo de prueba'));
+    const anuladas = polizasYaAnuladas();
+    const numero = (p: PolizaEmision) => (p.tipo === 'pension' ? p.pension : p.salud);
+    const normales = (tipo: Tipo) => polizas.filter((p) => p.rol === tipo && p.tipo === tipo && p.facturacion === 'NORMAL' && numero(p) && !anuladas.has(numero(p)));
+    type Caso = { fila: number; caso: string; tipo: Tipo; actual: string };
+    const casos: Caso[] = [];
+    filas.forEach((f, i) => {
+        const caso = (f?.[0] ?? '').trim();
+        if (i < FILA_ENCABEZADO || !caso) return;
+        if (cTipoPrueba >= 0 && /valid/i.test(f[cTipoPrueba] ?? '')) return;
+        const m = /POLIZA (MIXTA|PENSION|SALUD)/.exec(sinTildes(f[cNombre] ?? ''));
+        if (!m) return;
+        casos.push({ fila: i + 1, caso, tipo: m[1].toLowerCase() as Tipo, actual: (f[cSalud] ?? '').trim() || (f[cPension] ?? '').trim() });
+    });
+    const usadas = new Set<string>();
+    const elegida = new Map<string, PolizaEmision>();
+    // 1) se respetan las que ya cumplen la regla
+    for (const c of casos) {
+        const ok = normales(c.tipo).find((p) => numero(p) === c.actual && !usadas.has(numero(p)));
+        if (ok) { usadas.add(numero(ok)); elegida.set(c.caso, ok); }
+    }
+    // 2) a las demás se les da la siguiente póliza sin facturación que quede libre
+    const salida: AsignacionProceso[] = [];
+    for (const c of casos) {
+        let origen = elegida.get(c.caso);
+        let motivo: string | undefined;
+        if (!origen) {
+            origen = normales(c.tipo).find((p) => !usadas.has(numero(p)));
+            if (origen) usadas.add(numero(origen));
+            else motivo = `Emisión no tiene otra póliza ${c.tipo.toUpperCase()} sin tipo de facturación disponible para anular`;
+        }
+        const salud = origen && c.tipo !== 'pension' ? origen.salud : '';
+        const pension = origen && c.tipo === 'pension' ? origen.pension : '';
+        const actualSalud = (filas[c.fila - 1]?.[cSalud] ?? '').trim();
+        const actualPension = (filas[c.fila - 1]?.[cPension] ?? '').trim();
+        salida.push({ hoja: HOJA_ANULACION, fila: c.fila, caso: c.caso, origen: origen?.nro, salud, pension, motivo, cambio: !!origen && (actualSalud !== salud || actualPension !== pension) });
+    }
     return salida;
 }
 
@@ -212,7 +275,7 @@ export function propagarPolizasAProcesos(ruta = RUTA_SCTR_GENERAL): ResultadoAsi
     const r: ResultadoAsignacionProcesos = { asignaciones };
     if (!aplicar.length) return r;
     r.respaldo = respaldar(ruta, 'polizas-a-procesos');
-    for (const hoja of HOJAS_PROCESO) {
+    for (const hoja of [...HOJAS_PROCESO, HOJA_ANULACION]) {
         const filas = leerHojaXlsx(ruta, hoja);
         const cSalud = columnaDe(filas, hoja, 'Nro Poliza Salud');
         const cPension = columnaDe(filas, hoja, 'Nro Poliza Pension');
@@ -236,12 +299,27 @@ export function resumenAsignacionProcesos(r: ResultadoAsignacionProcesos): strin
 }
 
 /** Casos de una hoja de proceso con su póliza (Salud si la tiene, si no Pensión), en el orden del Excel. */
-export function leerCasosProceso(hoja: HojaProceso, ruta = RUTA_SCTR_GENERAL): Array<{ nro: string; nombre: string; poliza: string; filaExcel: number }> {
+export function leerCasosProceso(hoja: HojaProceso | typeof HOJA_ANULACION, ruta = RUTA_SCTR_GENERAL): Array<{ nro: string; nombre: string; poliza: string; filaExcel: number; tipoPrueba: string }> {
     const filas = leerHojaXlsx(ruta, hoja);
     const [cNombre, cSalud, cPension] = ['Nombre Caso', 'Nro Poliza Salud', 'Nro Poliza Pension'].map((n) => columnaDe(filas, hoja, n));
+    const cTipo = (filas[FILA_ENCABEZADO - 1] ?? []).map(normalizarTexto).indexOf(normalizarTexto('Tipo de prueba'));
     return filas.flatMap((f, i) => {
         const nro = (f?.[0] ?? '').trim();
         if (i < FILA_ENCABEZADO || !nro) return [];
-        return [{ nro, nombre: (f[cNombre] ?? '').trim(), poliza: (f[cSalud] ?? '').trim() || (f[cPension] ?? '').trim(), filaExcel: i + 1 }];
+        return [{ nro, nombre: (f[cNombre] ?? '').trim(), poliza: (f[cSalud] ?? '').trim() || (f[cPension] ?? '').trim(), filaExcel: i + 1, tipoPrueba: cTipo < 0 ? '' : (f[cTipo] ?? '').trim() }];
     });
+}
+
+/**
+ * Anulación: tras anular con éxito una póliza se borra de la hoja "Anulación" (ya no sirve para nada). Se hace un respaldo antes.
+ * Los casos de validación (AN-007, AN-008: "No se borra, se reutiliza" en la Grilla) no pasan por aquí.
+ */
+export function borrarPolizaAnulada(nro: string, ruta = RUTA_SCTR_GENERAL): string {
+    const filas = leerHojaXlsx(ruta, HOJA_ANULACION);
+    const [cSalud, cPension] = ['Nro Poliza Salud', 'Nro Poliza Pension'].map((n) => columnaDe(filas, HOJA_ANULACION, n));
+    const i = filas.findIndex((f, k) => k >= FILA_ENCABEZADO && (f?.[0] ?? '').trim() === nro);
+    if (i < 0) throw new Error(`El caso ${nro} no está en la hoja ${HOJA_ANULACION}`);
+    const respaldo = respaldar(ruta, `borrar-poliza-anulada-${nro}`);
+    escribirCeldasXlsx(ruta, HOJA_ANULACION, [{ fila: i + 1, columna: cSalud, valor: '' }, { fila: i + 1, columna: cPension, valor: '' }]);
+    return respaldo;
 }

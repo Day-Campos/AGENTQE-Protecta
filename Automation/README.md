@@ -104,6 +104,20 @@ CASOS="INC-001,INC-022" npm run sctr:inclusion
 - Resultados: en consola y en `reports/procesos/<proceso>-lote|validaciones/` (`resultados.json`, capturas y archivo de errores descargado). Las constancias **no** se escriben solas en el Excel.
 - Tramas con datos errados para las validaciones: `TRAMA 3 - Errada.xlsx`, `TRAMA 1 - Excluir Errada.xlsx`, `TRAMA 1- Neteo Errada.xlsx` (en `tests/resources/upload/`).
 
+## SCTR: Anulación (⚠ definitiva)
+Hoja `Anulación` de `testcases/SCTR-General.xlsx` (AN-001…AN-008). Las pólizas las eliges tú en el Excel; `sctr:asignar` **no** las toca.
+```bash
+npm run sctr:anulacion                                  # ANULA DE VERDAD AN-001…AN-006 y valida AN-007 y AN-008 (no se pueden deshacer)
+CASOS=AN-001,AN-003 npm run sctr:anulacion              # solo esos casos (PowerShell: $env:CASOS="AN-001,AN-003"; npm run sctr:anulacion)
+SCTR_ANULACION_SIMULAR=1 npm run sctr:anulacion         # prueba sin anular: completa el formulario y pulsa CANCELAR (PowerShell: $env:SCTR_ANULACION_SIMULAR="1")
+npm run sctr:reporte:anulacion                          # regenera el reporte sin ejecutar nada
+```
+- Funcionales (AN-001…AN-006): tipo **TOTAL** o **PRORRATA** según el nombre del caso, motivo **"Anulación por error"**, PROCESAR. Al anular con éxito la póliza se **borra de la hoja** (respaldo en `reports/respaldos/`) y el caso no se repite.
+- Validaciones (AN-007 días que superan el límite, AN-008 perfil externo con `SCTR_USER_EXTERNO`): buscan la póliza, pulsan ANULAR y comprueban el mensaje (“supera los N días / las 48 horas permitidas…”). **Nunca pulsan PROCESAR** y su póliza **no se borra** (Grilla: "No se borra, se reutiliza").
+- Antes de pulsar PROCESAR se comprueba que el formulario muestre la póliza del caso.
+- Correr **después** de Inclusión, Exclusión, Neteo y Renovación: una póliza anulada ya no sirve para esos procesos.
+- Si la app responde "movimientos pendientes" o "factura en proceso de envío a SUNAT", el caso falla con ese mensaje y no se anula (hay que concluir el movimiento o esperar y repetir).
+
 ## Ejecutar desde otra PC
 1. **Instalar**: [Node.js LTS](https://nodejs.org/es/download) (20 o superior; se probó con 26) y [Git](https://git-scm.com/downloads). Verifica con `node --version` y `npm --version`.
 2. **Traer el proyecto** completo (clonar el repositorio o copiar la carpeta). Deben estar:
